@@ -1,0 +1,9 @@
+# Local game data (never commit)
+ROM/
+*.iso
+
+# Local agent/tool installations and machine-specific config
+.commandcode/
+.opencode/
+.mcp.json
+.ancleto/machine-env.md

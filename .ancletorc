@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "version": "0.44.0",
+  "installedAt": "2026-12-22T05:08:46.123Z",
+  "installedPaths": {
+    "templates": [
+      "AGENTS.md",
+      "PRODUCT.md"
+    ],
+    "agents": [
+      ".commandcode/agents"
+    ],
+    "commands": [
+      ".commandcode/commands"
+    ],
+    "skills": [
+      ".commandcode/skills"
+    ]
+  },
+  "azure": {
+    "enabled": false
+  },
+  "discovery": {
+    "outputDir": "docs/technical-discovery",
+    "exclude": [
+      "**/*.test.*",
+      "**/*.spec.*",
+      "**/__tests__/**",
+      "**/*.png",
+      "**/*.jpg",
+      "**/*.svg",
+      "**/*.ico",
+      "public",
+      "package-lock.json",
+      "yarn.lock",
+      "pnpm-lock.yaml"
+    ]
+  },
+  "agent": "commandcode",
+  "language": "auto",
+  "profile": "general",
+  "playwright": {
+    "enabled": false,
+    "browser": "chrome"
+  }
+}
