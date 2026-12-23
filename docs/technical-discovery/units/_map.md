@@ -1,35 +1,36 @@
 ---
 node: units/_map
 kind: router
-read_when: ubicar una unidad del repositorio, su propósito, su entry point y el dossier que la desarrolla
-generatedAt: '2026-12-23T15:57:34.296Z'
+read_when: locating a repository unit, its purpose, its entry point and the dossier that covers it
+generatedAt: '2026-12-23T16:29:00.677Z'
 pluginVersion: '0.46.0'
 skillVersion: '2.3'
 ---
 
-# Mapa de unidades
+# Unit map
 
-| Unidad | Propósito | Entry point | Dossier |
+| Unit | Purpose | Entry point | Dossier |
 | --- | --- | --- | --- |
-| `port/portmaster/` | Launchers PortMaster (`Colosseum.sh`, `XD.sh`), metadatos `port.json`/`gameinfo.xml`, README y licencias por paquete, script de empaquetado `build_zip.sh` | `port/portmaster/build_zip.sh`, `port/portmaster/Colosseum.sh` | `units/lanzador-rgds.md` |
-| `port/ext/sms_gx/` | Renderer GX/GD sobre Vulkan compartido con el port de Super Mario Sunshine; en RG DS aporta swapchain DRM/KMS, present en pipeline y fallback de `gl_ClipDistance` | `port/ext/sms_gx/src/vk/glvk_device.cpp`, `port/ext/sms_gx/src/gx_shader.cpp` | `units/lanzador-rgds.md` (solo la parte de dispositivo) |
-| `port/tools/` (enlace) | `link.py`, `link_macos.py`, `symbols.py`, `gen_build.py`, `befix.py`; armado de la imagen de juego y contrato ABI de variádicos | `port/tools/link.py`, `port/tools/link_macos.py` | `units/compilacion-enlace.md` |
-| `port/host/` (ABI/arranque) | `main.c`, `sdk.c`, `crash.c`, `os.c`, `vi.c`: arranque, llamadas al SDK, reporte de crash y shims `colo_v_*` | `port/host/main.c`, `port/host/sdk.c` | `units/compilacion-enlace.md` |
-| `port/host/online.c`, `port/host/xd/online.c`, `port/host/mp_socket.cpp`, `port/host/onlinedigest.c`, `port/host/battleversion.h` | Batallas online entre dos juegos y espectadores, versión de batalla y digest de sincronización | `port/host/online.c` | `units/batalla-online.md` |
-| `port/tools/online_relay.py` | Relay TCP local que sustituye al launcher y a la sala para probar batallas online | `port/tools/online_relay.py` | `units/batalla-online.md` |
-| `port/host/` (resto) | Emulación de SO/DVD/VI/audio/pads, guardado y autoguardado, features del port (widescreen, velocidad de batalla, texto/modelos HD, cheats, randomizer) | `port/host/audio.c`, `port/host/pad.cpp`, `port/host/settings.c` | sin dossier |
-| `port/host/xd/` | Variantes específicas de XD de las piezas del host | `port/host/xd/` | sin dossier |
-| `port/port_src/`, `port/port_include/` | Código propio del port no atribuible al juego ni al SDK (`os_alloc*`, `hsd_class_extra`, `pbrfx`, `megafx`, `shadowaura`, shims `va_shims.s`) | `port/port_src/os_alloc.c` | `units/compilacion-enlace.md` (solo `va_shims`) |
-| `port/patches/` | Series de parches a la decompilación (`series/` para Colosseum, `series-xd/` para XD), parche congelado `pkmn-colosseum-port.patch`, pins de base | `port/tools/decomp_patch.py`, `port/patches/series/` | sin dossier (reglas en `decisions.md`) |
-| `port/ext/mgba/`, `port/ext/gba_link/` | Núcleo mGBA y su wrapper para el enlace GBA del host | `port/ext/gba_link/CMakeLists.txt`, `port/host/gba.c` | sin dossier |
-| `port/ext/sms_thp/`, `port/ext/dolphin_sdk/`, `port/ext/port_headers/` | Decodificadores THP y headers del SDK de Dolphin | `port/ext/sms_thp/README.md` | sin dossier |
-| `port/ext/audio_decoders/`, `port/ext/stb/`, `port/ext/inter/`, `port/ext/adrenotools/` | Terceros con licencia propia (MP3/FLAC/WAV, stb, fuente Inter, AdrenoTools) | `port/ext/*/README.md` | sin dossier |
-| `port/tools/regress/`, `port/tools/oracle/` | Suite de regresión determinista con baseline y oráculo contra Dolphin | `port/tools/regress/regress.py`, `port/tools/oracle/oracle.py` | sin dossier (ver `setup.md`) |
-| `port/tools/colo-tools/`, `port/tools/colo-texall/`, `port/tools/pbr2pkx/`, `port/tools/gen4/`, `port/tools/gen6/`, `port/tools/gen7/`, `port/tools/sets/` | Extractor/analizador de disco y texturas, conversión de modelos PBR, generación de tablas de datos por generación y de sets de entrenadores | `port/tools/colo-tools/manifest.py`, `port/tools/pbr2pkx/README.md` | sin dossier |
-| `port/tools/ci/`, `port/.gitlab-ci.yml` | Build Linux x86_64 de escritorio y artefactos de CI (incluye `aarch64-linux-gnu.cmake` y `linux-arm64-cross.sh`) | `port/.gitlab-ci.yml`, `port/tools/ci/linux-build.sh` | sin dossier |
-| `aspec/` | Specs de producto de ambos ports (`aspec/specs/`), changes archivados con propuesta/spec/tasks y configuración spec-driven | `aspec/specs/colosseum-rgds/spec.md`, `aspec/specs/pokemon-xd-rgds/spec.md` | sin dossier (reglas en `decisions.md`) |
-| `port/docs/` | Guía de desarrollo, notas de build/validación en RG DS, notas del port de PC y de partículas | `port/docs/DEVELOPMENT.md`, `port/docs/BANANAOS-RGDS.md` | fuente de evidencia de todo el seed |
-| `ROM/`, `port/build/` | ISOs locales del jugador y artefactos de build | — | no cubiertos (ignorados por Git; ver `unknowns.md`) |
+| `port/portmaster/` | PortMaster launchers (`Colosseum.sh`, `XD.sh`), `port.json`/`gameinfo.xml` metadata, per-package README and licences, packaging script `build_zip.sh` | `port/portmaster/build_zip.sh`, `port/portmaster/Colosseum.sh` | `units/rgds-launcher.md` |
+| `port/ext/sms_gx/` | GX/GD renderer over Vulkan shared with the Super Mario Sunshine port; on RG DS adds the DRM/KMS swapchain, pipelined present and the `gl_ClipDistance` fallback | `port/ext/sms_gx/src/vk/glvk_device.cpp`, `port/ext/sms_gx/src/gx_shader.cpp` | `units/rgds-launcher.md` (device part only) |
+| `port/tools/` (linking) | `link.py`, `link_macos.py`, `symbols.py`, `gen_build.py`, `befix.py`; building the game image and the variadic ABI contract | `port/tools/link.py`, `port/tools/link_macos.py` | `units/build-and-link.md` |
+| `port/host/` (ABI/boot) | `main.c`, `sdk.c`, `crash.c`, `os.c`, `vi.c`: boot, SDK calls, crash reporting and the `colo_v_*` shims | `port/host/main.c`, `port/host/sdk.c` | `units/build-and-link.md` |
+| `port/host/online.c`, `port/host/xd/online.c`, `port/host/mp_socket.cpp`, `port/host/mp_net.cpp`, `port/host/onlinedigest.c`, `port/host/battleversion.h` | Online battles between two games and spectators, battle version and synchronisation digest | `port/host/online.c` | `units/online-battles.md` |
+| `port/tools/online_relay.py` | Local TCP relay replacing the launcher and its room to test online battles | `port/tools/online_relay.py` | `units/online-battles.md` |
+| `port/host/` (rest) | OS/DVD/VI/audio/pad emulation, saves and auto saves, port features (widescreen, battle speed, HD text/models, cheats, randomizer), shader warm-up key lists | `port/host/audio.c`, `port/host/pad.cpp`, `port/host/settings.c`, `port/host/shader_keys.inc` | no dossier |
+| `port/host/xd/` | XD-specific variants of the host pieces (including `shader_keys.inc`) | `port/host/xd/` | no dossier |
+| `port/port_src/`, `port/port_include/` | Port-owned code attributable to neither game nor SDK (`os_alloc*`, `hsd_class_extra`, `pbrfx`, `megafx`, `shadowaura`, `va_shims.s` shims) | `port/port_src/os_alloc.c` | `units/build-and-link.md` (`va_shims` only) |
+| `port/patches/` | Patch series for the decompilation (`series/` for Colosseum, `series-xd/` for XD), frozen `pkmn-colosseum-port.patch`, base pins and per-game port manifests | `port/tools/decomp_patch.py`, `port/patches/series/` | no dossier (rules in `decisions.md`) |
+| `port/ext/mgba/`, `port/ext/gba_link/` | mGBA core and its wrapper for the host's GBA link | `port/ext/gba_link/CMakeLists.txt`, `port/host/gba.c` | no dossier |
+| `port/ext/sms_thp/`, `port/ext/dolphin_sdk/`, `port/ext/port_headers/` | THP decoders and Dolphin SDK headers | `port/ext/sms_thp/README.md` | no dossier |
+| `port/ext/audio_decoders/`, `port/ext/stb/`, `port/ext/inter/`, `port/ext/adrenotools/` | Third parties with their own licence (MP3/FLAC/WAV, stb, Inter font, AdrenoTools) | `port/ext/*/README.md` | no dossier |
+| `port/tools/regress/`, `port/tools/oracle/` | Deterministic regression suite with a baseline and the Dolphin oracle | `port/tools/regress/regress.py`, `port/tools/oracle/oracle.py` | no dossier (see `setup.md`) |
+| `port/tools/colo-tools/`, `port/tools/colo-texall/`, `port/tools/pbr2pkx/`, `port/tools/gen4/`, `port/tools/gen6/`, `port/tools/gen7/`, `port/tools/sets/`, `port/tools/gx/` | Disc/texture extractors, PBR model conversion, per-generation data tables and trainer sets, shader-key records | `port/tools/colo-tools/manifest.py`, `port/tools/pbr2pkx/README.md`, `port/tools/gx/shader_keys.py` | no dossier |
+| `port/tools/ci/`, `port/.gitlab-ci.yml` | Desktop Linux x86_64 CI build and artifacts (includes `aarch64-linux-gnu.cmake` and `linux-arm64-cross.sh`) | `port/.gitlab-ci.yml`, `port/tools/ci/linux-build.sh` | no dossier |
+| `port/tools/ios_*`, `port/tools/android_*` | iOS/Android tooling inherited from the OrreDROID tree | `port/tools/ios_deps.sh`, `port/tools/android_apk.py` | no dossier |
+| `aspec/` | Product specs for both ports (`aspec/specs/`), archived changes with proposal/spec/tasks, and spec-driven configuration | `aspec/specs/colosseum-rgds/spec.md`, `aspec/specs/pokemon-xd-rgds/spec.md` | no dossier (rules in `decisions.md`) |
+| `port/docs/` | Developer guide, RG DS build/validation notes, PC-port and particle notes | `port/docs/DEVELOPMENT.md`, `port/docs/BANANAOS-RGDS.md` | evidence source for the whole seed |
+| `ROM/`, `port/build/` | Player ISOs and build artifacts | — | not covered (ignored by Git; see `unknowns.md`) |
 
-Toda unidad sin dossier se describe aquí con propósito y entry point; para confirmar un detalle
-concreto, leé el path citado en la tabla.
+Every unit without a dossier is described here with its purpose and entry point; to confirm a
+specific detail, read the path cited in the table.

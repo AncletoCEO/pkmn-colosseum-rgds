@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-23T15:57:34.296Z",
+  "generatedAt": "2026-12-23T16:29:00.677Z",
   "docs": {
     "index.md": ["README.md", "port", "aspec", "AGENTS.md", "PRODUCT.md"],
     "overview.md": ["README.md", "port", "aspec"],
-    "setup.md": ["port", "PRODUCT.md", "AGENTS.md", "README.md"],
+    "setup.md": ["port", "AGENTS.md", "PRODUCT.md", "README.md"],
     "decisions.md": ["port", "aspec", "README.md", "AGENTS.md", "PRODUCT.md", ".gitignore"],
     "integrations.md": ["port", "README.md"],
     "units/_map.md": ["port", "aspec", "README.md"],
-    "unknowns.md": ["port", "README.md", "PRODUCT.md", ".gitignore"],
+    "unknowns.md": ["port", "README.md", "PRODUCT.md", ".gitignore", "aspec"],
     "inventory.md": ["README.md", "LICENSE", "AGENTS.md", "PRODUCT.md", "aspec", "port", ".gitignore"],
-    "units/lanzador-rgds.md": ["port", "README.md"],
-    "units/compilacion-enlace.md": ["port"],
-    "units/batalla-online.md": ["port"]
+    "units/rgds-launcher.md": ["port", "README.md"],
+    "units/build-and-link.md": ["port"],
+    "units/online-battles.md": ["port"]
   }
 }

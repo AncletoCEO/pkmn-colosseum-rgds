@@ -1,82 +1,89 @@
 ---
 node: setup
 kind: setup
-read_when: preparar el entorno o ejecutar los comandos principales de compilación, ejecución, empaquetado y pruebas
-generatedAt: '2026-12-23T15:57:34.296Z'
+read_when: preparing the environment or running the main build, run, packaging and test commands
+generatedAt: '2026-12-23T16:29:00.677Z'
 pluginVersion: '0.46.0'
 skillVersion: '2.3'
 ---
 
 # Setup
 
-## Requisitos previos (observado / declarado)
+## Prerequisites (observed / declared)
 
-- **Build de escritorio**: shell POSIX, `cmake`, `ninja`, Python 3; el script descarga el `clang 19`
-  que compila el juego (llvm-mingw 20250114 en Windows, zig 0.14.1 en macOS/Linux) en
-  `port/build/deps/`. En Windows se usa MSYS2 MINGW64 (`port/build.cmd`, `MSYS2_ROOT` por defecto
-  `C:\msys64`). (declarado: `port/tools/env.sh`, `port/build.sh`, `port/build.cmd`)
-- **Decompilación**: checkout hermano de la decomp (`../pkmn-colosseum` por defecto, `DECOMP`);
-  para Colosseum debe tener `orig/GC6E01` y `ninja build.ninja` ejecutado una vez; XD usa su
-  `configure.py`. (declarado: `port/build.sh`, `port/tools/env.sh`)
-- **Build de dispositivo**: toolchain cruzada Linux arm64 (cross-root en WSL/Ubuntu y `clang 19`
-  de zig); no hay script de build de dispositivo en el repo. (declarado: `port/docs/BANANAOS-RGDS.md`)
-- **Ejecución de escritorio**: requiere una ISO propia del jugador (por defecto `rom/GC6E01.iso`).
-  (declarado: `port/run.sh`, `port/run.cmd`)
+- **Desktop build**: POSIX shell, `cmake`, `ninja`, Python 3; the script downloads the `clang 19`
+  that compiles the game (llvm-mingw 20250114 on Windows, zig 0.14.1 on macOS/Linux) into
+  `port/build/deps/`. Windows uses MSYS2 MINGW64 (`port/build.cmd`, `MSYS2_ROOT` default
+  `C:\msys64`). (declared: `port/tools/env.sh`, `port/build.sh`, `port/build.cmd`)
+- **Decompilation**: sibling checkout of the decomp (`../pkmn-colosseum` by default, `DECOMP`);
+  Colosseum needs `orig/GC6E01` and `ninja build.ninja` run once; XD uses its own `configure.py`.
+  (declared: `port/build.sh`, `port/tools/env.sh`)
+- **Device build**: Linux arm64 cross toolchain (cross-root in WSL/Ubuntu plus zig's `clang 19`);
+  there is no device build script in the repository. (declared: `port/docs/BANANAOS-RGDS.md`)
+- **Desktop run**: requires a player-owned ISO (default `rom/GC6E01.iso`). (declared:
+  `port/run.sh`, `port/run.cmd`)
 
-## Comandos principales
+## Main commands
 
-| Objetivo | Comando | Fuente |
+| Goal | Command | Source |
 | --- | --- | --- |
-| Build de escritorio (Linux/macOS/WSL) | `port/build.sh` | `port/build.sh` |
-| Build de escritorio (Windows, MSYS2) | `port/build.cmd` | `port/build.cmd` |
-| Re-ejecutar un paso del build | `source port/tools/env.sh` y luego el script de `port/tools/` | `port/tools/env.sh` |
-| Ejecutar en escritorio con perfil HD | `port/run.sh [ruta/GC6E01.iso]` · `port/run.cmd` | `port/run.sh`, `port/run.cmd` |
-| Empaquetar ambos zips PortMaster | `port/portmaster/build_zip.sh all` | `port/portmaster/build_zip.sh` |
-| Empaquetar solo Colosseum / solo XD | `port/portmaster/build_zip.sh colosseum` · `xd` | `port/portmaster/build_zip.sh` |
-| Regresión (rápida, sin frames) | `port/tools/regress/regress.py --no-frames` | `port/docs/DEVELOPMENT.md` |
-| Regresión completa (hash de frames/audio/log) | `port/tools/regress/regress.py all` | `port/docs/DEVELOPMENT.md` |
-| Oráculo contra Dolphin | `port/tools/oracle/oracle.py RUN` (requiere `DOLPHIN_ORACLE`) | `port/docs/DEVELOPMENT.md` |
-| Relay local de batallas online | `port/tools/online_relay.py PORT` | `port/tools/online_relay.py`, `port/docs/DEVELOPMENT.md` |
-| CI (Linux x86_64, solo rama por defecto) | `gitlab-ci.yml` → `port/tools/ci/linux-build.sh` | `port/.gitlab-ci.yml` |
+| Desktop build (Linux/macOS/WSL) | `port/build.sh` | `port/build.sh` |
+| Desktop build (Windows, MSYS2) | `port/build.cmd` | `port/build.cmd` |
+| Re-run a single build step | `source port/tools/env.sh`, then the script under `port/tools/` | `port/tools/env.sh` |
+| Run on desktop with the HD profile | `port/run.sh [path/GC6E01.iso]` · `port/run.cmd` | `port/run.sh`, `port/run.cmd` |
+| Package both PortMaster zips | `port/portmaster/build_zip.sh all` | `port/portmaster/build_zip.sh` |
+| Package only Colosseum / only XD | `port/portmaster/build_zip.sh colosseum` · `xd` | `port/portmaster/build_zip.sh` |
+| Regression (quick, no frames) | `port/tools/regress/regress.py --no-frames quick` | `port/tools/regress/regress.py`, `port/docs/DEVELOPMENT.md` |
+| Full regression (frame/audio/log hashes) | `port/tools/regress/regress.py all` | `port/tools/regress/regress.py`, `port/docs/DEVELOPMENT.md` |
+| Oracle against Dolphin | `port/tools/oracle/oracle.py RUN` (needs `DOLPHIN_ORACLE`) | `port/tools/oracle/oracle.py`, `port/docs/DEVELOPMENT.md` |
+| Local online-battle relay | `port/tools/online_relay.py PORT [LEVEL [SIZE]]` | `port/tools/online_relay.py`, `port/docs/DEVELOPMENT.md` |
+| CI (Linux x86_64, default branch only) | `port/.gitlab-ci.yml` → `port/tools/ci/linux-build.sh` | `port/.gitlab-ci.yml` |
 
-`PRODUCT.md` → `## Project Commands` declara `npm run dev` / `npm test` / `npm run build` /
-`npm run lint`, pero **no existe `package.json` ni runner npm en el repo**: esos comandos no
-aplican; usar la tabla anterior. (conflictivo; ver `unknowns.md`)
+The two CI jobs artefact `build/colosseum-linux-x86_64.tar.gz` and (with `COLO_GAME=xd`)
+`build/xd-linux-x86_64.tar.gz`; neither builds the RG DS aarch64 binary. (observed:
+`port/.gitlab-ci.yml`)
 
-## Entornos y variables
+`PRODUCT.md` → `## Project Commands` declares `npm run dev` / `npm test` / `npm run build` /
+`npm run lint`, but there is **no `package.json` and no npm runner in the repository**: those
+commands do not apply; use the table above. (conflicting; see `unknowns.md`)
 
-Solo se registran nombres; ningún valor de credencial fue encontrado en el repositorio.
+## Environments and variables
 
-| Variable | Propósito | Referencia |
+Only names are recorded; no credential value was found in the repository.
+
+| Variable | Purpose | Reference |
 | --- | --- | --- |
-| `COLO_PORT` / `P` | Raíz del checkout del port, requerida por `env.sh` | `port/tools/env.sh` |
-| `DECOMP` | Ruta de la decompilación (por defecto `../pkmn-colosseum` o `../pkmn-xd`) | `port/tools/env.sh` |
-| `COLO_GAME` | `colosseum` (por defecto) o `xd`; selecciona `GAME_ID`, directorio de build (`GB`) y decomp | `port/tools/env.sh`, `port/build.sh` |
-| `COLO_CLANG` / `COLO_CLANG_INC` | Compilador que compila las unidades de juego | `port/tools/env.sh` |
-| `COLO_ARCH` | `arm64`/`x86_64` en builds de Apple silicon / Linux arm64 | `port/tools/env.sh` |
-| `JOBS`, `PYTHON` | Paralelismo y Python usado por los scripts | `port/tools/env.sh` |
-| `COLO_UNIT_CACHE` | Directorio de caché de unidades compiladas | `port/build.sh`, `port/tools/unit_cache.py` |
-| `COLO_CMAKE_ARGS`, `COLO_LLD` | Argumentos extra de CMake y `ld.lld` alternativo | `port/build.sh`, `port/tools/env.sh` |
-| `COLO_TARGET`, `COLO_HOST_CFLAGS` | Target Windows y flags del host (en RG DS: `-O3 -mcpu=cortex-a55`) | `port/tools/env.sh`, `port/docs/BANANAOS-RGDS.md` |
-| `MACOSX_DEPLOYMENT_TARGET` (por defecto `11.0`), `COLO_CI_DEPS` | Build macOS y caché de dependencias de CI | `port/tools/env.sh`, `port/.gitlab-ci.yml` |
-| `SMS_GX_BACKEND`, `SMS_GX_SCALE`, `SMS_GX_SHADER_CACHE`, `SMS_GX_STATS`, `SMS_GX_SHADER_KEYS` | Backend Vulkan/Metal, escala interna, caché/warm-up de shaders, estadísticas | `port/run.sh`, `port/docs/DEVELOPMENT.md` |
-| `SMS_ANISO`, `SMS_TEXTURE_PACK_MB`, `SMS_TEXTURE_PACKS`, `SMS_VK_DRM`, `SMS_HEADLESS` | Filtrado anisótropo, memoria de texturas, packs HD, swapchain DRM, modo headless | `port/run.sh`, `port/portmaster/Colosseum.sh`, `port/docs/DEVELOPMENT.md` |
-| `COLO_FPS`, `COLO_WIDESCREEN`, `COLO_HD_MODELS`, `COLO_HD_TEXT`, `COLO_DISC` | Perfil de salida (RG DS: 30/4:3/HD off) y ruta de la ISO | `port/run.sh`, `port/portmaster/Colosseum.sh` |
-| `COLO_MALI`, `COLO_GPU_MAX`, `COLO_GAMEDIR`, `COLO_LOG`, `BANANA_TOP` | Control del cambio de driver, frecuencia GPU tope, directorios y log | `port/portmaster/Colosseum.sh`, `port/portmaster/XD.sh` |
-| `HOME`, `XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_RUNTIME_DIR`, `XDG_CACHE_HOME`, `XD_CACHE_HOME` | Rutas de saves/cachés en dispositivo | `port/portmaster/Colosseum.sh`, `port/portmaster/XD.sh` |
-| `COLO_CONTROLLER_DB`, `SDL_GAMECONTROLLERCONFIG`, `SDL_GAMECONTROLLERCONFIG_FILE`, `SDL_VIDEODRIVER`, `SDL_KMSDRM_FIRST` | Mapeo del pad y salida SDL en dispositivo | `port/portmaster/Colosseum.sh` |
-| `COLO_DETERMINISTIC`, `COLO_STATE_DUMP`, `COLO_TEST_STORY`, `COLO_TEST_BATTLE`, `COLO_SAVES_PICK`, `COLO_SKIP_MOVIES`, `COLO_FPS_LOG` | Determinismo de la suite, volcado de memoria y rutas de prueba guionadas | `port/docs/DEVELOPMENT.md`, `port/docs/BANANAOS-RGDS.md` |
-| `COLO_ONLINE`, `COLO_INPUT`, `COLO_BATTLE_SPEED`, `COLO_LINK`, `COLO_LINK_FILE` | Batallas online, entrada guionada, enlace con el launcher | `port/docs/DEVELOPMENT.md`, `port/host/launcherlink.h` |
+| `COLO_PORT` / `P` | Root of the port checkout, required by `env.sh` | `port/tools/env.sh` |
+| `DECOMP` | Path to the decompilation (default `../pkmn-colosseum` or `../pkmn-xd`) | `port/tools/env.sh` |
+| `COLO_GAME` | `colosseum` (default) or `xd`; selects `GAME_ID`, the build directory (`GB`) and the decomp | `port/tools/env.sh`, `port/build.sh` |
+| `COLO_CLANG` / `COLO_CLANG_INC` | Compiler used for the game units | `port/tools/env.sh` |
+| `COLO_ARCH` | `arm64`/`x86_64` on Apple silicon or Linux arm64 builds | `port/tools/env.sh` |
+| `JOBS`, `PYTHON` | Parallelism and the Python used by the scripts | `port/tools/env.sh` |
+| `COLO_UNIT_CACHE` | Directory caching compiled game units | `port/build.sh`, `port/tools/unit_cache.py` |
+| `COLO_CMAKE_ARGS`, `COLO_LLD` | Extra CMake arguments and an alternative `ld.lld` | `port/build.sh`, `port/tools/env.sh` |
+| `COLO_TARGET`, `COLO_HOST_CFLAGS` | Windows target and host flags (on RG DS: `-O3 -mcpu=cortex-a55`) | `port/tools/env.sh`, `port/docs/BANANAOS-RGDS.md` |
+| `MACOSX_DEPLOYMENT_TARGET` (default `11.0`), `COLO_CI_DEPS` | macOS build and CI dependency cache | `port/tools/env.sh`, `port/.gitlab-ci.yml` |
+| `SMS_GX_BACKEND`, `SMS_GX_SCALE`, `SMS_GX_SHADER_CACHE`, `SMS_GX_STATS`, `SMS_GX_SHADER_KEYS` | Vulkan/Metal backend, internal scale, shader cache/warm-up, statistics | `port/run.sh`, `port/docs/DEVELOPMENT.md` |
+| `SMS_ANISO`, `SMS_TEXTURE_PACK_MB`, `SMS_TEXTURE_PACKS`, `SMS_VK_DRM`, `SMS_HEADLESS` | Anisotropic filtering, texture memory, HD packs, DRM swapchain, headless mode | `port/run.sh`, `port/portmaster/Colosseum.sh`, `port/docs/DEVELOPMENT.md` |
+| `COLO_FPS`, `COLO_WIDESCREEN`, `COLO_HD_MODELS`, `COLO_HD_TEXT`, `COLO_DISC`, `COLO_BINDINGS` | Output profile (RG DS: 30/4:3/HD off), ISO path, bindings file | `port/run.sh`, `port/portmaster/Colosseum.sh`, `port/bindings.txt` |
+| `COLO_MALI`, `COLO_GPU_MAX`, `COLO_GAMEDIR`, `COLO_LOG`, `BANANA_TOP` | Driver-switch control, GPU max frequency, directories and log | `port/portmaster/Colosseum.sh`, `port/portmaster/XD.sh` |
+| `HOME`, `XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_RUNTIME_DIR`, `XDG_CACHE_HOME`, `XD_CACHE_HOME` | Save/cache paths on the device | `port/portmaster/Colosseum.sh`, `port/portmaster/XD.sh` |
+| `COLO_CONTROLLER_DB`, `SDL_GAMECONTROLLERCONFIG`, `SDL_GAMECONTROLLERCONFIG_FILE`, `SDL_VIDEODRIVER`, `SDL_KMSDRM_FIRST` | Pad mapping and SDL output on the device | `port/portmaster/Colosseum.sh` |
+| `COLO_DETERMINISTIC`, `COLO_STATE_DUMP`, `COLO_TEST_STORY`, `COLO_TEST_BATTLE`, `COLO_TEST_SAVE`, `COLO_SAVES_PICK`, `COLO_NOCARD`, `COLO_SKIP_MOVIES`, `COLO_EXIT_AT`, `COLO_FPS_LOG` | Suite determinism, memory dumps and scripted test routes | `port/docs/DEVELOPMENT.md`, `port/docs/BANANAOS-RGDS.md`, `aspec/changes/archive/**` |
+| `COLO_BOOT_FLOOR`, `COLO_PRESENCE_FLOORS`, `COLO_XD_WARP`, `COLO_XD_WARP_START` | Floor-change scripts for shader warm-up lists | `port/docs/DEVELOPMENT.md` |
+| `COLO_ONLINE`, `COLO_INPUT`, `COLO_BATTLE_SPEED`, `COLO_LINK`, `COLO_LINK_FILE` | Online battles, scripted input, launcher link | `port/docs/DEVELOPMENT.md`, `port/host/launcherlink.h` |
+| `DOLPHIN_ORACLE`, `COLO_NO_VALUE` | Dolphin oracle path and the "no value" marker for decomp arguments | `port/docs/DEVELOPMENT.md`, `port/tools/oracle/oracle.py` |
 
-`COLO_LINK` transporta un `token` de sesión generado por el launcher en tiempo de ejecución: es un
-valor privado, nunca un secreto versionado (ver `integrations.md`).
+`COLO_LINK` carries a session `token` generated by the launcher at run time: a private value,
+never a versioned secret (see `integrations.md`).
 
-## Convenciones operativas
+## Operational conventions
 
-- Líneas de fin de archivo y atributos: `port/.gitattributes`; `port/.gitignore` excluye `build/`,
+- Line endings and attributes: `port/.gitattributes`; `port/.gitignore` excludes `build/`,
   `*.iso`, `*.zip`, `manifest.json`, `mods/`, `rom/`, `__pycache__/`, `.ci-deps/`, `item-sprites/`
-  y `ios/launcher/node_modules/`; el `.gitignore` raíz excluye `ROM/`, `*.iso`, `.commandcode/`,
-  `.opencode/`, `.mcp.json` y `.ancleto/machine-env.md`. (observado)
-- Los paquetes se generan en `port/build/*.zip` y el binario de Colosseum en `port/build/colosseum`
-  (81 MB, no versionado en el pack). (observado: `port/portmaster/build_zip.sh`)
-- No se commitean datos de juego ni ISOs; el jugador aporta su propia imagen. (declarado: `README.md`)
+  and `ios/launcher/node_modules/`; the root `.gitignore` excludes `ROM/`, `*.iso`, `.commandcode/`,
+  `.opencode/`, `.mcp.json` and `.ancleto/machine-env.md`. (observed)
+- Packages are produced in `port/build/*.zip` and the Colosseum binary in `port/build/colosseum`
+  (81 MB, not versioned in the pack). (observed: `port/portmaster/build_zip.sh`)
+- Game data and ISOs are never committed; the player supplies their own image. (declared:
+  `README.md`)

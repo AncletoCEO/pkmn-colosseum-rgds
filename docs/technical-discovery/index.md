@@ -1,32 +1,35 @@
 ---
 node: index
 kind: router
-read_when: elegir el documento de la semilla que responde una pregunta sobre este repositorio
-generatedAt: '2026-12-23T15:57:34.296Z'
+read_when: choosing which seed document answers a question about this repository
+generatedAt: '2026-12-23T16:29:00.677Z'
 pluginVersion: '0.46.0'
 skillVersion: '2.3'
 ---
 
-# Semilla técnica — enrutador
+# Technical seed — router
 
-Este repositorio **no** es una app web ni una API: es un port nativo en C/C++ (aarch64) de Pokémon
-Colosseum (GC6E01) y Pokémon XD: Gale of Darkness (GXXE01) para la Anbernic RG DS con BananaOS,
-más su cadena de compilación, parches y empaquetado PortMaster (`README.md`, `port/README.md`).
-Arquetipo observado: *ops-tooling / port nativo con toolchain propia* (inferido; no coincide con
-`spa`, `api-layered`, `monorepo` ni `service-legacy`).
+This repository is **not** a web app or an API: it is a native C/C++ port (aarch64) of Pokémon
+Colosseum (GC6E01) and Pokémon XD: Gale of Darkness (GXXE01) for the Anbernic RG DS running
+BananaOS, plus its build chain, its patch series and its PortMaster packaging (`README.md`,
+`port/README.md`). Observed archetype: *ops-tooling / native port with its own toolchain*
+(inferred; it matches none of `spa`, `api-layered`, `monorepo` or `service-legacy`).
 
-| Si la pregunta es sobre… | Leé |
+The seed is written in English, following the repository's own English artifacts (`AGENTS.md`,
+`PRODUCT.md`, `README.md`, `aspec/specs/**`) and the `language: en` configured in `.ancletorc`.
+
+| If the question is about… | Read |
 | --- | --- |
-| Qué hace el repo, su arquitectura, componentes y recorridos principales | `overview.md` |
-| Cómo preparar el entorno, compilar, empaquetar, probar o qué variable de entorno usar | `setup.md` |
-| Reglas de negocio/contrato, riesgos, deuda y acoplamiento que condicionan cambios | `decisions.md` |
-| Sistemas externos (runtime Mali, DRM/KMS, PortMaster, enlace con el launcher, batallas online, Dolphin) | `integrations.md` |
-| Qué unidad existe, cuál es su entry point y si tiene dossier | `units/_map.md` |
-| Qué no se pudo verificar o dónde la evidencia es parcial | `unknowns.md` |
-| Qué directorios/globs cubre la semilla | `inventory.md` |
-| El launcher de la RG DS, el perfil de rendimiento y el empaquetado PortMaster | `units/lanzador-rgds.md` |
-| La compilación, el enlace y el contrato ABI de varargs Apple→AAPCS | `units/compilacion-enlace.md` |
-| Las batallas online, su versión y el relay local | `units/batalla-online.md` |
+| What the repo does, its architecture, components and main journeys | `overview.md` |
+| Preparing the environment, building, packaging, testing, or which environment variable to set | `setup.md` |
+| Business/contract rules, risks, debt and coupling that condition technical changes | `decisions.md` |
+| External systems (Mali runtime, DRM/KMS, PortMaster, launcher link, online battles, Dolphin) | `integrations.md` |
+| Which unit exists, its entry point and whether it has a dossier | `units/_map.md` |
+| What could not be verified, or where the evidence is partial | `unknowns.md` |
+| Which directories/globs the seed covers | `inventory.md` |
+| The RG DS launcher, the performance profile and the PortMaster packaging | `units/rgds-launcher.md` |
+| Compiling and linking the game image, and the Apple→AAPCS varargs ABI contract | `units/build-and-link.md` |
+| Online battles, their version gate and the local relay | `units/online-battles.md` |
 
-Nota de alcance: `ROM/` contiene ISOs locales ignorados por Git (ver `unknowns.md`); no hay datos
-del juego en el repositorio versionado (`README.md`).
+Scope note: `ROM/` holds local player ISOs ignored by Git (see `unknowns.md`); no game data is in
+the versioned repository (`README.md`).

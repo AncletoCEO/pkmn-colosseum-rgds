@@ -45,12 +45,12 @@ az boards work-item show --id <id> --org "$ORG" --expand none --fields System.Id
  | fold -s -w 200
 ```
 
-- **Required inputs**: `id` + `org` (leído del campo `Organization URL` por `grep`). No pasar
-  `--project` (falla).
-- `--expand none --fields` es obligatorio (el default `--expand all` trae el work item completo).
-- `sed` + `fold` no son cosméticos: `System.Description` llega en una sola línea HTML de hasta
-  70k chars y el runtime trunca a 2k sin ellos.
-- Setup: `az extension add --name azure-devops`; alcanza con `az login`.
+- **Required inputs**: `id` + `org` (read from the `Organization URL` field by `grep`). Do not pass
+  `--project` (it fails).
+- `--expand none --fields` is mandatory (the default `--expand all` brings the full work item).
+- `sed` + `fold` are not cosmetic: `System.Description` arrives as a single HTML line of up to
+  70k chars and the runtime truncates at 2k without them.
+- Setup: `az extension add --name azure-devops`; `az login` is enough.
 
 ---
 
@@ -90,5 +90,5 @@ aspec/
 - `npm run lint` → Linter
 
 <!-- LOCKED: test-block -->
-Contexto gestionado por @ancleto/spec — no editar: se re-aplica en cada actualizacion.
+Context managed by @ancleto/spec — do not edit: it is reapplied on every update.
 <!-- /LOCKED: test-block -->

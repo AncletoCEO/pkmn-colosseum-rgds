@@ -1,41 +1,41 @@
 ## ADDED Requirements
 
 ### Requirement: Native XD build and rendering on BananaOS
-El binario XD SHALL compilarse con `COLO_GAME=xd` para Linux arm64 y SHALL ejecutarse en la Anbernic RG DS con BananaOS usando el runtime EasyPSP Mali Vulkan y la swapchain DRM/KMS en la pantalla superior 640×480, renderizando título, campo y batalla sin crashes.
+The XD binary SHALL be built with `COLO_GAME=xd` for Linux arm64 and SHALL run on the Anbernic RG DS with BananaOS using the EasyPSP Mali Vulkan runtime and the DRM/KMS swapchain on the upper 640×480 screen, rendering title, field, and battle without crashes.
 
-#### Scenario: Arranque hasta título
-- **WHEN** el jugador lanza el port XD desde el shelf de Ports con una ISO GXXE01 válida y el runtime EasyPSP disponible
-- **THEN** el port aplica los fixups del juego, reproduce las películas iniciales, muestra el título en la pantalla superior y no ejecuta instrucciones PAC no soportadas por el Cortex-A55
+#### Scenario: Boot to title
+- **WHEN** the player launches the XD port from the Ports shelf with a valid GXXE01 ISO and the EasyPSP runtime available
+- **THEN** the port applies the game's fixups, plays the intro movies, shows the title screen on the upper panel, and executes no PAC instructions unsupported by the Cortex-A55
 
-#### Scenario: Campo y batalla
-- **WHEN** el juego entra al campo o a una batalla con la ISO XD cargada
-- **THEN** el port renderiza la escena, HUD y texto mediante Vulkan DRM/KMS y permite salir limpiamente con `rc=0`
+#### Scenario: Field and battle
+- **WHEN** the game enters the field or a battle with the XD ISO loaded
+- **THEN** the port renders the scene, HUD, and text through Vulkan DRM/KMS and allows a clean exit with `rc=0`
 
 ### Requirement: XD audio and save integration
-El port XD SHALL reproducir el audio del juego a través de ALSA con audio habilitado por defecto y SHALL guardar/cargar en la tarjeta propia de XD sin modificar los saves de Colosseum.
+The XD port SHALL play the game's audio through ALSA with audio enabled by default and SHALL save/load on XD's own memory card without modifying Colosseum's saves.
 
-#### Scenario: Inicio con audio y saves separados
-- **WHEN** el port XD arranca con la configuración por defecto y ya existe datos de Colosseum en `$XDG_DATA_HOME/colo-port`
-- **THEN** abre una salida de 48000 Hz convirtiendo los bloques de 32000 Hz, no falla en `soundInit`, usa `$XDG_DATA_HOME/colo-port/xd/card-a` para sus saves y mantiene intacto `card-a` de Colosseum
+#### Scenario: Startup with audio and separate saves
+- **WHEN** the XD port starts with default configuration and Colosseum data already exists in `$XDG_DATA_HOME/colo-port`
+- **THEN** it opens a 48000 Hz output converting the 32000 Hz blocks, does not fail in `soundInit`, uses `$XDG_DATA_HOME/colo-port/xd/card-a` for its saves, and leaves Colosseum's `card-a` untouched
 
-#### Scenario: Guardar y continuar
-- **WHEN** el jugador guarda o genera un auto-save en XD y luego elige Continue
-- **THEN** el port carga la partida XD desde `$XDG_DATA_HOME/colo-port/xd/card-a` sin depender de datos incluidos en el paquete
+#### Scenario: Save and continue
+- **WHEN** the player saves or generates an auto-save in XD and then chooses Continue
+- **THEN** the port loads the XD save from `$XDG_DATA_HOME/colo-port/xd/card-a` without depending on data included in the package
 
 ### Requirement: XD target performance profile
-El port XD SHALL mantener el perfil objetivo (`COLO_FPS=30`, `SMS_GX_SCALE=1`, 4:3, 640×480, sin HD/FXAA/MSAA/aniso, audio habilitado) con 30 fps sostenidos en campo y batalla, aislando su caché de shaders/pipelines de la de Colosseum.
+The XD port SHALL maintain the target profile (`COLO_FPS=30`, `SMS_GX_SCALE=1`, 4:3, 640×480, no HD/FXAA/MSAA/aniso, audio enabled) with sustained 30 fps in field and battle, isolating its shader/pipeline cache from Colosseum's.
 
-#### Scenario: Campo y batalla sostenidos
-- **WHEN** el jugador permanece en campo o en una batalla XD con el perfil objetivo y audio habilitado
-- **THEN** el port sostiene 30 fps o más, registra los FPS reales y usa una caché de shaders/pipelines separada de la de Colosseum con los 1291 programas XD compilando en background sin crash
+#### Scenario: Sustained field and battle
+- **WHEN** the player stays in the XD field or in a battle with the target profile and audio enabled
+- **THEN** the port sustains 30 fps or more, logs the real FPS, and uses a shader/pipeline cache separate from Colosseum's with the 1291 XD programs compiling in the background without a crash
 
 ### Requirement: XD PortMaster package and release asset
-El port XD SHALL distribuirse como un paquete PortMaster `xd.zip` independiente con `XD.sh` y carpeta `xd/`, leer la ISO propia del jugador en `xd/gamedata/GXXE01.iso` directa, restaurar panfrost/gobernadores al salir y publicarse como segundo zip junto a `colosseum.zip` en una release nueva, sin incluir datos del juego ni drivers.
+The XD port SHALL be distributed as an independent PortMaster package `xd.zip` with `XD.sh` and an `xd/` folder, read the player's own ISO directly from `xd/gamedata/GXXE01.iso`, restore panfrost/governors on exit, and be published as a second zip alongside `colosseum.zip` in a new release, without including game data or drivers.
 
-#### Scenario: Instalación y convivencia con Colosseum
-- **WHEN** el jugador instala `xd.zip` en `/data/roms/ports/` y coloca su ISO en `xd/gamedata/GXXE01.iso`
-- **THEN** `XD.sh` configura el mapping del pad vía `control.txt`/`mod_BananaOS`, cambia panfrost a `mali_kbase`, lanza `xd.aarch64` con audio, conserva el paquete/saves de Colosseum, vuelve al menú con `pm_finish` y restaura el sistema
+#### Scenario: Installation and coexistence with Colosseum
+- **WHEN** the player installs `xd.zip` into `/data/roms/ports/` and places the ISO at `xd/gamedata/GXXE01.iso`
+- **THEN** `XD.sh` configures the pad mapping through `control.txt`/`mod_BananaOS`, switches panfrost to `mali_kbase`, launches `xd.aarch64` with audio, preserves the Colosseum package/saves, returns to the menu with `pm_finish`, and restores the system
 
-#### Scenario: Assets de release
-- **WHEN** se publica la nueva release con la validación aprobada
-- **THEN** la release contiene `colosseum.zip` y `xd.zip` con notas/SHA-256/licencias y sin reescribir el tag `0.0.1-untested` ya publicado
+#### Scenario: Release assets
+- **WHEN** the new release is published with the approved validation
+- **THEN** the release contains `colosseum.zip` and `xd.zip` with notes/SHA-256/licenses and without rewriting the already published `0.0.1-untested` tag

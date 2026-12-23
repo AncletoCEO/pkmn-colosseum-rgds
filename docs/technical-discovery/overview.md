@@ -1,78 +1,86 @@
 ---
 node: overview
 kind: overview
-read_when: entender el propósito del repositorio, su arquitectura, componentes y recorridos principales
-generatedAt: '2026-12-23T15:57:34.296Z'
+read_when: understanding the repository's purpose, its architecture, components and main journeys
+generatedAt: '2026-12-23T16:29:00.677Z'
 pluginVersion: '0.46.0'
 skillVersion: '2.3'
 ---
 
-# Vista general
+# Overview
 
-## Propósito
+## Purpose
 
-Port nativo de **Pokémon Colosseum (USA, GC6E01)** y **Pokémon XD: Gale of Darkness (USA, GXXE01)**
-para la Anbernic RG DS (RK3568, 4× Cortex-A55, Mali-G52 2EE, 3 GB) con BananaOS, sobre el runtime
-**EasyPSP Mali Vulkan** con swapchain DRM/KMS propia en el panel superior 640×480, audio ALSA y dos
-paquetes PortMaster separados (`colosseum.zip`, `xd.zip`). (declarado: `README.md`)
+Native port of **Pokémon Colosseum (USA, GC6E01)** and **Pokémon XD: Gale of Darkness (USA,
+GXXE01)** for the Anbernic RG DS (RK3568, 4× Cortex-A55, Mali-G52 2EE, 3 GB) running BananaOS,
+on the **EasyPSP Mali Vulkan** runtime with its own DRM/KMS swapchain on the upper 640×480 panel,
+ALSA audio, and two separate PortMaster packages (`colosseum.zip`, `xd.zip`). (declared:
+`README.md`)
 
-Punto de partida: el port de PC/Android **OrreDROID / Orre Launcher** y las decompilaciones
-`chasem-dev/pkmn-colosseum` (base fijada en `c2684d5dfc059603c7cb4c0063a9c383b5de8111`) y
-`chasem-dev/Pokemon-XD-Decomp` (pin `919b71308ac76bf788b5ad8b67c8f7830793eaf1`). (declarado:
+Starting point: the PC/Android port **OrreDROID / Orre Launcher** and the decompilations
+`chasem-dev/pkmn-colosseum` (base pinned at `c2684d5dfc059603c7cb4c0063a9c383b5de8111`) and
+`chasem-dev/Pokemon-XD-Decomp` (pin `919b71308ac76bf788b5ad8b67c8f7830793eaf1`). (declared:
 `README.md`, `port/docs/BANANAOS-RGDS.md`)
 
-Estado de las dos variantes: Colosseum es el paquete validado a 30 fps; XD está marcado
-*untested/prerelease* y no alcanza los 30 fps (campo ~24–27, batalla ~18–23). (declarado: `README.md`)
+State of the two packages (current release **`0.0.4-untested`**, containing both zips and their
+`.sha256`): Colosseum is the validated 30 fps package — the New Game on a new save slot crash was
+fixed in `0.0.4-untested`; XD is marked *untested/prerelease* and does not reach 30 fps (field
+~24–27, battle ~18–23); its opening ship scene crash was fixed in `0.0.3-untested`. Older tags
+(`0.0.1`–`0.0.3-untested`) are never rewritten. (declared: `README.md`,
+`port/docs/BANANAOS-RGDS.md`, `aspec/changes/archive/2026-12-23-fix-colosseum-new-save-crash/proposal.md`)
 
-## Arquitectura
+## Architecture
 
-El port mantiene **la memoria de la consola en sus direcciones de retail**: el código de juego
-decompilado se compila con el ABI Apple AArch64 y se enlaza en una imagen que el host mapea en su
-base de invitado; el host sustituye SDK/SO/audio/pads y `ext/sms_gx` implementa GX/GD sobre Vulkan.
-(declarado: `README.md`, `port/docs/DEVELOPMENT.md`)
+The port **keeps console memory at its retail addresses**: the decompiled game code is compiled
+with the Apple AArch64 ABI and linked into an image the host maps at its guest base; the host
+replaces SDK/OS/audio/pads, and `ext/sms_gx` implements the GX/GD API over Vulkan. (declared:
+`README.md`, `port/docs/DEVELOPMENT.md`)
 
-| Componente | Rol | Paths clave |
+| Component | Role | Key paths |
 | --- | --- | --- |
-| Decompilación (externa) | Fuente del código de juego; el repo solo fija el pin y los parches | `port/patches/pkmn-colosseum-base.txt`, `port/patches/pkmn-xd-base.txt` |
-| Host (harness C/C++) | SO, DVD, VI, audio, pads, guardado, features propias del port (widescreen, velocidad de batalla, texto HD) | `port/host/` (entrada `port/host/main.c`) |
-| Código propio del port | Reemplazos/extensiones que no son del juego: `hsd_class_extra`, `os_alloc*`, `pbrfx`, `megafx`, `shadowaura` | `port/port_src/`, `port/port_include/` |
-| Renderer | `sms_gx`: API GX/GD sobre Vulkan; en RG DS añade swapchain DRM/KMS y present en pipeline de 1 frame | `port/ext/sms_gx/` |
-| Parches de port | Series de patches aplicados a la decompilación, uno por propósito | `port/patches/series/` (Colosseum), `port/patches/series-xd/` (XD), `port/patches/pkmn-colosseum-port.patch` (congelado) |
-| Tooling de build | Config/units/símbolos, `befix.py`, `gen_build.py`, `link.py`, `link_macos.py`, rels, caché de unidades | `port/tools/` |
-| Empaquetado y launchers | `build_zip.sh`, `Colosseum.sh`, `XD.sh`, `colosseum/`, `xd/` con `port.json`/`gameinfo.xml`/licencias | `port/portmaster/` |
-| Extensiones de terceros | mGBA (núcleo GBA), dolphin_sdk/port_headers, THP, stb, audio_decoders, glslang/Vulkan, inter, adrenotools | `port/ext/` |
-| Especificaciones de producto | `aspec/specs/colosseum-rgds/spec.md`, `aspec/specs/pokemon-xd-rgds/spec.md` y changes archivados | `aspec/` |
-| Documentación de operación | Guía de desarrollador, notas de build/validación en RG DS, port de PC | `port/docs/DEVELOPMENT.md`, `port/docs/BANANAOS-RGDS.md`, `port/docs/PC-PORT.md` |
+| Decompilation (external) | Game source; this repo only pins the base commits and the patches | `port/patches/pkmn-colosseum-base.txt`, `port/patches/pkmn-xd-base.txt` |
+| Host (C/C++ harness) | OS, DVD, VI, audio, pads, saves, port-only features (widescreen, battle speed, HD text/models) | `port/host/` (entry `port/host/main.c`) |
+| Port-owned code | Replacements/extensions that belong to neither game nor SDK: `hsd_class_extra`, `os_alloc*`, `pbrfx`, `megafx`, `shadowaura` | `port/port_src/`, `port/port_include/` |
+| Renderer | `sms_gx`: GX/GD API over Vulkan; on RG DS adds the DRM/KMS swapchain and the one-frame pipelined present | `port/ext/sms_gx/` |
+| Port patches | Patch series applied to the decompilation, one purpose per patch | `port/patches/series/` (Colosseum), `port/patches/series-xd/` (XD), `port/patches/pkmn-colosseum-port.patch` (frozen) |
+| Build tooling | Config/units/symbols, `befix.py`, `gen_build.py`, `link.py`, `link_macos.py`, rels, unit cache | `port/tools/` |
+| Packaging and launchers | `build_zip.sh`, `Colosseum.sh`, `XD.sh`, `colosseum/` and `xd/` with `port.json`/`gameinfo.xml`/licences | `port/portmaster/` |
+| Third-party extensions | mGBA (GBA core), dolphin_sdk/port_headers, THP, stb, audio_decoders, glslang/Vulkan, inter, adrenotools | `port/ext/` |
+| Product specs | `aspec/specs/colosseum-rgds/spec.md`, `aspec/specs/pokemon-xd-rgds/spec.md` and three archived changes | `aspec/` |
+| Operations docs | Developer guide, RG DS build/validation notes, PC-port notes, particle notes | `port/docs/DEVELOPMENT.md`, `port/docs/BANANAOS-RGDS.md`, `port/docs/PC-PORT.md`, `port/docs/pbr-particles.md` |
 
-`aspec/` usa `schema: spec-driven-development` (`aspec/config.yaml`) y specs en español con
-keywords `Requirement`/`Scenario`/`SHALL`/`WHEN`-`THEN` (observado).
+`aspec/` uses `schema: spec-driven-development` (`aspec/config.yaml`); the specs and archived
+proposals/tasks are written in English with the `Requirement`/`Scenario`/`SHALL`/`WHEN`-`THEN`
+keywords (observed).
 
-## Recorridos principales
+## Main journeys
 
-1. **Build de escritorio (Linux/macOS/Windows)**: `port/build.sh` (o `port/build.cmd` vía MSYS2
-   MINGW64) → `tools/env.sh` resuelve compilador/zig/llvm-mingw → `cflags.py`, `manifest.py`,
-   `symbols.py`, `rels.py`, `units.py`, `decomp_patch.py apply`, `gen_build.py` → `ninja` de las
-   unidades de juego → `check_calls.py` → CMake+Ninja de `ext/sms_gx` y `ext/gba_link` →
-   `tools/link.py`. (observado)
-2. **Build de dispositivo (RG DS)**: mismo árbol con toolchain cruzada Linux arm64 y
-   `-O3 -mcpu=cortex-a55` para `sms_gx` y host; las unidades de juego mantienen `-O2`. Detalle en
-   `port/docs/BANANAOS-RGDS.md`. (declarado)
-3. **Empaquetado**: `port/portmaster/build_zip.sh all|colosseum|xd` copia el binario a
-   `colosseum/colosseum.aarch64` o `xd/xd.aarch64`, rechaza symlinks y genera
-   `port/build/colosseum.zip` / `xd.zip` sin datos de juego ni drivers. (observado)
-4. **Arranque en dispositivo**: Ports shelf → `Colosseum.sh` o `XD.sh` → helpers PortMaster
-   (`control.txt`, `mod_BananaOS.txt`, `get_controls`, `pm_platform_helper`, `pm_finish`) → cambio
-   `panfrost` → `mali_kbase` y perfil 30 fps/1×/4:3 → `exec` del binario con la ISO del jugador →
-   restauración de drivers y gobernadores al salir. Detalle: `units/lanzador-rgds.md`. (observado)
-5. **Flujo ABI/varargs**: los objetos de juego usan el ABI Apple AArch64 (variádicos en la pila);
-   el host expone `colo_v_GSlogWrite`/`colo_v_OSPanic` y `tools/link_macos.py` mapea los imports
-   redefinidos a los thunks `va_shims.s`. Detalle: `units/compilacion-enlace.md`. (declarado)
-6. **Batallas online**: ambas copias corren la batalla completa y solo cruzan las elecciones;
-   `CHECK` y digest (`host/onlinedigest.c`) detectan desincronización; la versión de batalla
-   (`COLO_BATTLE_VERSION`) viaja en el room. Detalle: `units/batalla-online.md`. (declarado)
+1. **Desktop build (Linux/macOS/Windows)**: `port/build.sh` (or `port/build.cmd` via MSYS2
+   MINGW64) → `tools/env.sh` resolves compiler/zig/llvm-mingw → `cflags.py`, (XD: `configure.py`),
+   `colo-tools/manifest.py`, `symbols.py`, `rels.py`, `units.py`, `unit_cache.py`, `decomp_patch.py
+   apply`, `gen_build.py` → `ninja` of the game units → `check_calls.py` → CMake+Ninja of
+   `ext/sms_gx` and `ext/gba_link` → `tools/link.py`. (observed)
+2. **Device build (RG DS)**: same tree with a Linux arm64 cross toolchain and
+   `-O3 -mcpu=cortex-a55` for `sms_gx` and the host; game units keep the decomp-matched `-O2`.
+   Detail in `port/docs/BANANAOS-RGDS.md`. (declared)
+3. **Packaging**: `port/portmaster/build_zip.sh all|colosseum|xd` copies the binary to
+   `colosseum/colosseum.aarch64` or `xd/xd.aarch64`, rejects symlinks, and writes
+   `port/build/colosseum.zip` / `xd.zip` with no game data and no drivers. (observed)
+4. **Boot on device**: Ports shelf → `Colosseum.sh` or `XD.sh` → PortMaster helpers (`control.txt`,
+   `mod_BananaOS.txt`, `get_controls`, `pm_platform_helper`, `pm_finish`) → `panfrost` →
+   `mali_kbase` switch and the 30 fps / 1× / 4:3 profile → `exec` of the binary with the player's
+   ISO → driver and governors restored on exit. Detail: `units/rgds-launcher.md`. (observed)
+5. **ABI/varargs flow**: game objects use the Apple AArch64 ABI (variadic arguments on the stack);
+   the host exposes `colo_v_GSlogWrite`/`colo_v_OSPanic` and `tools/link_macos.py` maps redefined
+   imports to the `va_shims.s` thunks. Detail: `units/build-and-link.md`. (declared)
+6. **Online battles**: both games run the whole battle and only the players' choices cross the
+   network; `CHECK` and the digest in `host/onlinedigest.c` detect desynchronisation; the battle
+   version (`COLO_BATTLE_VERSION`) travels in the room. Detail: `units/online-battles.md`.
+   (declared)
 
-## Convenciones de idioma y documentación
+## Language and documentation conventions
 
-`AGENTS.md` (guardrails, memoria en `.ancleto/memory.db`, flujo aspec) y `PRODUCT.md` son contexto
-de agentes; `PRODUCT.md` conserva texto de plantilla y comandos npm inexistentes (ver
-`decisions.md` y `unknowns.md`).
+`AGENTS.md` (guardrails, project memory in `.ancleto/memory.db`, aspec flow, validations limited to
+the commands declared in `PRODUCT.md`) is written in English; `PRODUCT.md` is still the
+unfilled ancleto template (Node/TypeScript stack and `npm run *` commands that do not exist in
+this repository — see `decisions.md` and `unknowns.md`). `aspec` artifacts are English.

@@ -1,16 +1,16 @@
 ## ADDED Requirements
 
 ### Requirement: New Game on a new save slot without crashes
-El port de Pokémon Colosseum SHALL permitir iniciar una partida nueva desde el título eligiendo un slot de save nuevo (incluido cuando existen otros slots ocupados) sin cerrarse ni crashear, alcanzando el campo con audio y salida limpia.
+The Pokémon Colosseum port SHALL allow starting a new game from the title by choosing a new save slot (including when other slots are occupied) without closing or crashing, reaching the field with audio and a clean exit.
 
-#### Scenario: New Game con slot nuevo y otro slot ocupado
-- **WHEN** el jugador tiene al menos un save existente en otro slot y elige New Game → la fila de save nuevo en el selector de slots
-- **THEN** el port selecciona ese slot, inicia la partida nueva y llega al campo (`OUTSKIRT STAND`, floor 1) sin SIGSEGV ni cierre inesperado
+#### Scenario: New Game with a new slot and another occupied slot
+- **WHEN** the player has at least one existing save in another slot and chooses New Game → the new save row in the slot picker
+- **THEN** the port selects that slot, starts the new game, and reaches the field (`OUTSKIRT STAND`, floor 1) without SIGSEGV or unexpected close
 
-#### Scenario: New Game sin saves previos
-- **WHEN** no hay saves existentes en la tarjeta
-- **THEN** New Game inicia la partida nueva en el slot activo sin pasar por un crash y conserva el guardado/carga normal
+#### Scenario: New Game with no previous saves
+- **WHEN** there are no existing saves on the card
+- **THEN** New Game starts the new game in the active slot without going through a crash and preserves normal save/load
 
-#### Scenario: Convivencia con saves existentes y XD
-- **WHEN** el jugador instala el paquete actualizado con saves de Colosseum y el paquete de XD ya presentes
-- **THEN** el port conserva los saves/slots de Colosseum y los datos de XD, y permite jugar New Game, Continue y guardar sin corrupción
+#### Scenario: Coexistence with existing saves and XD
+- **WHEN** the player installs the updated package with Colosseum saves and the XD package already present
+- **THEN** the port preserves Colosseum saves/slots and XD data, and allows playing New Game, Continue, and saving without corruption

@@ -37,7 +37,7 @@
     ]
   },
   "agent": "commandcode",
-  "language": "auto",
+  "language": "en",
   "profile": "general",
   "playwright": {
     "enabled": false,
