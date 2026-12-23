@@ -2,8 +2,8 @@
 node: units/_map
 kind: router
 read_when: ubicar una unidad del repositorio, su propósito, su entry point y el dossier que la desarrolla
-generatedAt: '2026-12-23T15:01:25.326Z'
-pluginVersion: '0.44.0'
+generatedAt: '2026-12-23T15:57:34.296Z'
+pluginVersion: '0.46.0'
 skillVersion: '2.3'
 ---
 
@@ -25,8 +25,8 @@ skillVersion: '2.3'
 | `port/ext/sms_thp/`, `port/ext/dolphin_sdk/`, `port/ext/port_headers/` | Decodificadores THP y headers del SDK de Dolphin | `port/ext/sms_thp/README.md` | sin dossier |
 | `port/ext/audio_decoders/`, `port/ext/stb/`, `port/ext/inter/`, `port/ext/adrenotools/` | Terceros con licencia propia (MP3/FLAC/WAV, stb, fuente Inter, AdrenoTools) | `port/ext/*/README.md` | sin dossier |
 | `port/tools/regress/`, `port/tools/oracle/` | Suite de regresión determinista con baseline y oráculo contra Dolphin | `port/tools/regress/regress.py`, `port/tools/oracle/oracle.py` | sin dossier (ver `setup.md`) |
-| `port/tools/colo-tools/`, `port/tools/pbr2pkx/`, `port/tools/gen4|6|7/`, `port/tools/sets/` | Extractor/analizador de disco, conversión de modelos PBR, generación de tablas de datos por generación y de sets de entrenadores | `port/tools/colo-tools/manifest.py`, `port/tools/pbr2pkx/README.md` | sin dossier |
-| `port/tools/ci/`, `port/.gitlab-ci.yml` | Build Linux x86_64 de escritorio y artefactos de CI | `port/.gitlab-ci.yml`, `port/tools/ci/linux-build.sh` | sin dossier |
+| `port/tools/colo-tools/`, `port/tools/colo-texall/`, `port/tools/pbr2pkx/`, `port/tools/gen4/`, `port/tools/gen6/`, `port/tools/gen7/`, `port/tools/sets/` | Extractor/analizador de disco y texturas, conversión de modelos PBR, generación de tablas de datos por generación y de sets de entrenadores | `port/tools/colo-tools/manifest.py`, `port/tools/pbr2pkx/README.md` | sin dossier |
+| `port/tools/ci/`, `port/.gitlab-ci.yml` | Build Linux x86_64 de escritorio y artefactos de CI (incluye `aarch64-linux-gnu.cmake` y `linux-arm64-cross.sh`) | `port/.gitlab-ci.yml`, `port/tools/ci/linux-build.sh` | sin dossier |
 | `aspec/` | Specs de producto de ambos ports (`aspec/specs/`), changes archivados con propuesta/spec/tasks y configuración spec-driven | `aspec/specs/colosseum-rgds/spec.md`, `aspec/specs/pokemon-xd-rgds/spec.md` | sin dossier (reglas en `decisions.md`) |
 | `port/docs/` | Guía de desarrollo, notas de build/validación en RG DS, notas del port de PC y de partículas | `port/docs/DEVELOPMENT.md`, `port/docs/BANANAOS-RGDS.md` | fuente de evidencia de todo el seed |
 | `ROM/`, `port/build/` | ISOs locales del jugador y artefactos de build | — | no cubiertos (ignorados por Git; ver `unknowns.md`) |

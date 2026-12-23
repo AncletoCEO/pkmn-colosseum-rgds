@@ -4,9 +4,9 @@ kind: dossier
 read_when: preguntas sobre el launcher de la RG DS, el cambio de driver GPU, el perfil de rendimiento y el empaquetado PortMaster
 covers: [launcher, driver GPU, perfil 30 fps, empaquetado PortMaster, aislamiento de saves y cachés]
 sources: ["port/portmaster/**", "port/ext/sms_gx/**"]
-sourcesSha: 3b9d4e97bdd8a87f
-generatedAt: '2026-12-23T15:01:25.326Z'
-pluginVersion: '0.44.0'
+sourcesSha: 61a03efb9a1f4387
+generatedAt: '2026-12-23T15:57:34.296Z'
+pluginVersion: '0.46.0'
 skillVersion: '2.3'
 ---
 
@@ -23,21 +23,22 @@ instalarse en paralelo sin compartir saves ni cachés. (declarado: `README.md`,
 ## Recorrido relevante
 
 1. El Ports shelf ejecuta `Colosseum.sh` (o `XD.sh`) desde `/data/roms/ports/`.
-2. Se fijan `HOME=/data/home` y los `XDG_*`; toda la salida va al log `$HOME/colo-run.log`
-   (`$HOME/xd-run.log` en XD). (observado)
+2. Se fijan `HOME=/data/home` y los `XDG_*`; `XD.sh` además exporta
+   `XDG_CACHE_HOME=${XD_CACHE_HOME:-$HOME/.cache/xd-port}`. Toda la salida va al log
+   `$HOME/colo-run.log` (`$HOME/xd-run.log` en XD). (observado)
 3. Se busca la carpeta PortMaster y se cargan `control.txt` y `mod_${CFW_NAME}.txt` (BananaOS);
    `get_controls` arma el mapeo del pad (`SDL_GAMECONTROLLERCONFIG` y `COLO_CONTROLLER_DB`), se llama
    `pm_platform_helper` y, al salir, `pm_finish`. `gptokeyb` no se inicia. (observado)
 4. Validaciones duras: si falta el binario `$GAMEDIR/colosseum.aarch64` / `xd.aarch64`, o la ISO
    `gamedata/GC6E01.iso` / `GXXE01.iso`, se sale con código 1 y mensaje. (observado)
 5. Driver: se desmonta `panfrost` y se carga `mali_kbase.ko` del runtime EasyPSP
-   (`/data/banana/easypsp/runtime/<ver>`); si falta el runtime se aborta (no se presenta pantalla
-   negra). Con `MALI_ACTIVE=1` se exportan `LD_LIBRARY_PATH`, `VK_ICD_FILENAMES` y `VK_DRIVER_FILES`
-   y se fijan `governor=performance`, `max_freq=800 MHz`, `power_policy=coarse_demand` y CPU
-   `performance`. (observado)
+   (`/data/banana/easypsp/runtime/<ver>`, con la versión leída de `/data/banana/easypsp/current`);
+   si falta el runtime se aborta (no se presenta pantalla negra). Con `MALI_ACTIVE=1` se exportan
+   `LD_LIBRARY_PATH`, `VK_ICD_FILENAMES` y `VK_DRIVER_FILES` y se fijan `governor=performance`,
+   `max_freq=800 MHz`, `power_policy=coarse_demand` y CPU `performance`. (observado)
 6. Perfil exportado: `SMS_GX_BACKEND=vulkan`, `SMS_VK_DRM=1`, `COLO_FPS=30`, `SMS_GX_SCALE=1`,
    `COLO_WIDESCREEN=4:3`, `COLO_HD_MODELS=0`, `COLO_HD_TEXT=0`, `SMS_ANISO=0`,
-   `SMS_TEXTURE_PACK_MB=0`, `COLO_DISC=$ISO`, `SDL_VIDEODRIVER=offscreen`,
+   `SMS_TEXTURE_PACK_MB=0`, `COLO_FPS_LOG=1`, `COLO_DISC=$ISO`, `SDL_VIDEODRIVER=offscreen`,
    `SDL_KMSDRM_FIRST=${BANANA_TOP:-DSI-2}`. (observado)
 7. `cd "$GAMEDIR"` y `exec` del binario con la ISO como argumento; se registra `rc`, se llama
    `pm_finish` y se sale con ese `rc`. El trap `restore_gpu` (EXIT/INT/TERM/HUP) restaura gobernadores,

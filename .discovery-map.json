@@ -1,15 +1,17 @@
 {
-  "last_updated": "2026-12-23T14:54:45.744Z",
-  "total_files": 1352,
+  "last_updated": "2026-12-23T15:45:05.732Z",
+  "total_files": 1375,
   "tree_summary": {
-    ".commandcode": 64,
+    ".commandcode": 73,
     ".opencode": 1,
     "aspec": 12,
+    "docs": 13,
     "port": 1266,
     "ROM": 2
   },
   "root_files": [
     ".ancletorc",
+    ".discovery-map.json",
     ".gitignore",
     ".mcp.json",
     "AGENTS.md",

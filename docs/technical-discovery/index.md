@@ -2,8 +2,8 @@
 node: index
 kind: router
 read_when: elegir el documento de la semilla que responde una pregunta sobre este repositorio
-generatedAt: '2026-12-23T15:01:25.326Z'
-pluginVersion: '0.44.0'
+generatedAt: '2026-12-23T15:57:34.296Z'
+pluginVersion: '0.46.0'
 skillVersion: '2.3'
 ---
 

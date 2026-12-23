@@ -2,8 +2,8 @@
 node: overview
 kind: overview
 read_when: entender el propósito del repositorio, su arquitectura, componentes y recorridos principales
-generatedAt: '2026-12-23T15:01:25.326Z'
-pluginVersion: '0.44.0'
+generatedAt: '2026-12-23T15:57:34.296Z'
+pluginVersion: '0.46.0'
 skillVersion: '2.3'
 ---
 
@@ -17,8 +17,9 @@ para la Anbernic RG DS (RK3568, 4× Cortex-A55, Mali-G52 2EE, 3 GB) con BananaOS
 paquetes PortMaster separados (`colosseum.zip`, `xd.zip`). (declarado: `README.md`)
 
 Punto de partida: el port de PC/Android **OrreDROID / Orre Launcher** y las decompilaciones
-`chasem-dev/pkmn-colosseum` (base fijada en `c2684d5…`) y `chasem-dev/Pokemon-XD-Decomp` (pin
-`919b7130…`). (declarado: `README.md`, `port/patches/pkmn-colosseum-base.txt`, `port/docs/BANANAOS-RGDS.md`)
+`chasem-dev/pkmn-colosseum` (base fijada en `c2684d5dfc059603c7cb4c0063a9c383b5de8111`) y
+`chasem-dev/Pokemon-XD-Decomp` (pin `919b71308ac76bf788b5ad8b67c8f7830793eaf1`). (declarado:
+`README.md`, `port/docs/BANANAOS-RGDS.md`)
 
 Estado de las dos variantes: Colosseum es el paquete validado a 30 fps; XD está marcado
 *untested/prerelease* y no alcanza los 30 fps (campo ~24–27, batalla ~18–23). (declarado: `README.md`)

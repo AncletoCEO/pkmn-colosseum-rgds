@@ -2,8 +2,8 @@
 node: decisions
 kind: decisions
 read_when: conocer reglas, contratos, riesgos, deuda y acoplamientos que condicionan cambios técnicos
-generatedAt: '2026-12-23T15:01:25.326Z'
-pluginVersion: '0.44.0'
+generatedAt: '2026-12-23T15:57:34.296Z'
+pluginVersion: '0.46.0'
 skillVersion: '2.3'
 ---
 
@@ -28,8 +28,8 @@ skillVersion: '2.3'
    campo y batalla es el criterio de aceptación de Colosseum; XD lo incumple. (declarado)
 3. **Aislamiento entre paquetes**: Colosseum y XD no comparten saves ni cachés — Colosseum
    `$HOME/.local/share/colo-port` y XD `$HOME/.local/share/colo-port/xd`; `XD.sh` además exporta
-   `XDG_CACHE_HOME=$HOME/.cache/xd-port`. Instalar XD no toca archivos, saves ni ISO de Colosseum.
-   (declarado: `README.md`, `port/portmaster/xd/README.md`, `port/portmaster/XD.sh`)
+   `XDG_CACHE_HOME=$HOME/.cache/xd-port` (`XD_CACHE_HOME`). Instalar XD no toca archivos, saves ni
+   ISO de Colosseum. (declarado: `README.md`, `port/portmaster/xd/README.md`, `port/portmaster/XD.sh`)
 4. **Empaquetado**: `build_zip.sh` exige layout PortMaster (`Colosseum.sh` + `colosseum/`, o `XD.sh`
    + `xd/`), nombres de binario `colosseum.aarch64` / `xd.aarch64`, sin symlinks, sin datos de juego,
    sin SDL ni drivers. (observado)
@@ -40,8 +40,8 @@ skillVersion: '2.3'
    pin de decomp/parche o flag de compilador) exige subir `COLO_BATTLE_VERSION` en el mismo commit.
    (declarado: `port/host/battleversion.h`; ver `units/batalla-online.md`)
 7. **Licencias**: el port y sus launchers son MIT; cada componente de `port/ext/` conserva su
-   licencia (mGBA MPL 2.0, inter OFL, dolphin_sdk CC0, port_headers MIT, adrenotools BSD, stb
-   dominio público/MIT, glslang y otros permisivos, `tools/pbr2pkx` GPL 3.0); no se redistribuyen
+   licencia (mGBA MPL 2.0, inter OFL, dolphin_sdk CC0, port_headers MIT, adrenotools BSD,
+   stb dominio público/MIT, glslang y otros permisivos, `tools/pbr2pkx` GPL 3.0); no se redistribuyen
    SDL2 ni el runtime EasyPSP Mali. (declarado: `README.md`, `port/portmaster/*/licenses/`)
 
 ## Contratos de plataforma y ABI (alto impacto)
@@ -66,14 +66,14 @@ skillVersion: '2.3'
 
 | Riesgo | Evidencia | Impacto |
 | --- | --- | --- |
-| `PRODUCT.md`, `AGENTS.md` y `README.md` raíz describen un stack Node/TypeScript con comandos `npm run *` que no existe (no hay `package.json`) | `PRODUCT.md`, `AGENTS.md`; `glob` sin resultados | Confusión de agentes y CI; tratar `PRODUCT.md` como plantilla |
+| `PRODUCT.md`, `AGENTS.md` y `README.md` raíz describen un stack Node/TypeScript con comandos `npm run *` que no existe (no hay `package.json`) | `PRODUCT.md`, `AGENTS.md` | Confusión de agentes y CI; tratar `PRODUCT.md` como plantilla |
 | `port/` es un fork de OrreDROID: `port/README.md` y `port/docs/PC-PORT.md` describen Android/PC (APK, Orre Launcher, Turnip), no la RG DS | `port/README.md` | Documentación engañosa si se lee sin contexto |
-| Rutas de caché de shaders declaradas de tres formas distintas: `$HOME/.cache/sms-port` (`README.md`), `$HOME/.cache/colo-port/gx-programs.bin` (`port/run.sh`), `$HOME/.cache/xd-port/sms-port` (`port/docs/BANANAOS-RGDS.md`) | ver `unknowns.md` | Riesgo de compartir caché entre paquetes o de borrar la equivocada (conflictivo) |
+| Rutas de caché de shaders declaradas de tres formas distintas: `$HOME/.cache/sms-port` (`README.md`), `$HOME/.cache/colo-port/gx-programs.bin` (`port/run.sh`), `$HOME/.cache/xd-port/sms-port` (`README.md`, `port/docs/BANANAOS-RGDS.md`) | ver `unknowns.md` | Riesgo de compartir caché entre paquetes o de borrar la equivocada (conflictivo) |
 | Acoplamiento fuerte a BananaOS/EasyPSP Mali: sin runtime el launcher aborta; sin GLES de respaldo | `port/portmaster/Colosseum.sh`, `port/docs/BANANAOS-RGDS.md` | Cualquier cambio de versión de runtime o de kernel puede romper el arranque |
 | El launcher cambia módulos del kernel y gobernadores (`rmmod panfrost`, `insmod mali_kbase`, frecuencias CPU/GPU) | `port/portmaster/Colosseum.sh` | Si el proceso muere de forma no capturable, el sistema puede quedar con `mali_kbase` y `performance` |
 | El puerto depende de un launcher externo no presente en el repo para enlace/online (`COLO_LINK`, room de batallas, `src/online.js` del launcher) | `port/host/launcherlink.h`, `port/host/battleversion.h` | Cambios de protocolo no verificables solo con este repo (dependencia privada) |
 | Parche congelado `port/patches/pkmn-colosseum-port.patch` (2,2 MB) sensible al contexto de la decomp | `port/docs/DEVELOPMENT.md` | Mover cambios a la decomp puede romper su aplicación; usar `tools/rebase_series.py` |
-| ISOs en `ROM/` presentes en el árbol de trabajo local, ignorados por Git | `.gitignore`, `git ls-files ROM` vacío | Nunca deben commitearse; el pack los listó como estructura, no como contenido |
+| ISOs en `ROM/` presentes en el árbol de trabajo local, ignorados por Git | `.gitignore` | Nunca deben commitearse; el pack los lista solo como estructura, no como contenido |
 | `port/build/` (incluye `colosseum` 81 MB y `colosseum.zip` 30 MB) existe local y está ignorado | `port/.gitignore`, `.discovery-state.json` | No se versiona; sin valor para revisar el código |
 | `XD` no validado en Continue/load y por debajo de 30 fps; su paquete se publica como *untested* | `README.md`, `port/portmaster/xd/README.md` | Expectativa de rendimiento y soporte limitada (declarado) |
 | Suite de regresión con baseline dependiente de Mesa llvmpipe y de hashes de memoria | `port/docs/DEVELOPMENT.md` | Falsos positivos/negativos si cambia Mesa o el layout de pila |

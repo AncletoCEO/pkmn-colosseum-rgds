@@ -4,9 +4,9 @@ kind: dossier
 read_when: preguntas sobre cómo se compila y enlaza la imagen de juego, y sobre el contrato ABI de variádicos Apple→AAPCS
 covers: [cadena de build, enlace de la imagen, fixups de punteros, ABI de varargs, crash reporting arm64]
 sources: ["port/tools/link.py", "port/tools/link_macos.py", "port/build.sh", "port/host/sdk.c", "port/host/crash.c", "port/host/main.c", "port/port_src/**", "port/port_include/**"]
-sourcesSha: 3e643e4a56930f35
-generatedAt: '2026-12-23T15:01:25.326Z'
-pluginVersion: '0.44.0'
+sourcesSha: 15c2013174868803
+generatedAt: '2026-12-23T15:57:34.296Z'
+pluginVersion: '0.46.0'
 skillVersion: '2.3'
 ---
 
@@ -21,7 +21,7 @@ entiendan. (declarado: `README.md`, `port/docs/DEVELOPMENT.md`, `port/docs/BANAN
 
 ## Recorrido relevante
 
-1. `port/build.sh` obtiene el entorno de `port/tools/env.sh` (`COLO_PORT`, `DECOMP`, `PY`,
+1. `port/build.sh` obtiene el entorno de `port/tools/env.sh` (`COLO_PORT`/`P`, `DECOMP`, `PY`,
    `JOBS`, `WIN`/`MAC`, `GAME_ID`, `GB`).
 2. Preparación: `tools/cflags.py`; para XD, `configure.py` de la decomp si falta `objdiff.json`;
    `tools/colo-tools/manifest.py` (solo Colosseum); `tools/symbols.py`; `tools/rels.py`;
@@ -47,9 +47,9 @@ entiendan. (declarado: `README.md`, `port/docs/DEVELOPMENT.md`, `port/docs/BANAN
 
 ## Reglas, contratos y riesgos
 
-- **Compiladores**: las unidades de juego las compila el `clang 19` descargado (`llvm-mingw` en
-  Windows, `zig 0.14.1` en macOS/Linux); el host usa repetidas veces el compilador del sistema o el
-  de `tools/link.py`. `befix.py` lee la IR de ese clang: cambiar de compilador es un cambio de
+- **Compiladores**: las unidades de juego las compila el `clang 19` descargado (`llvm-mingw`
+  20250114 en Windows, `zig 0.14.1` en macOS/Linux); el host usa el compilador del sistema o el que
+  resuelve `tools/link.py`. `befix.py` lee la IR de ese clang: cambiar de compilador es un cambio de
   contrato. (declarado: `port/tools/env.sh`, `port/docs/DEVELOPMENT.md`)
 - **Flags por componente (RG DS)**: `sms_gx` y host con `-O3 -mcpu=cortex-a55` (los flags del host se
   agregan después de `-O2`, gana el último); las unidades de juego mantienen el `-O2` de la

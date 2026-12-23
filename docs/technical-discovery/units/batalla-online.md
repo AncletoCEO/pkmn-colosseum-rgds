@@ -4,9 +4,9 @@ kind: dossier
 read_when: preguntas sobre las batallas online entre Colosseum y XD, su versión y cómo probarlas sin launcher
 covers: [batalla online, versión de batalla, sincronización, relay local, espectadores]
 sources: ["port/host/online.c", "port/host/xd/online.c", "port/host/mp_socket.cpp", "port/host/mp_net.cpp", "port/host/onlinedigest.c", "port/host/battleversion.h", "port/tools/online_relay.py"]
-sourcesSha: 6353a64908ac2e73
-generatedAt: '2026-12-23T15:01:25.326Z'
-pluginVersion: '0.44.0'
+sourcesSha: bbc1c66e71930fb6
+generatedAt: '2026-12-23T15:57:34.296Z'
+pluginVersion: '0.46.0'
 skillVersion: '2.3'
 ---
 
