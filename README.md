@@ -36,6 +36,28 @@ untouched.
   installing or running XD does not touch Colosseum's files, saves or ISO.
 - Audio uses the device's ALSA output. No SDL, game data or GPU drivers are bundled.
 
+## Regional ROM validation (USA and Europe)
+
+The RG DS packages support only the USA releases listed above. European/PAL disc images
+(`GC6P01` for Colosseum and `GXXP01` for XD) are **not supported** by the current USA
+builds: the host's `host/dvd.c` checks the six-byte disc ID and rejects any other ID
+before boot, and the compiled game code, DOL addresses, and REL layout are for the USA
+releases.
+
+| Game | Region | Disc ID | Status |
+| --- | --- | --- | --- |
+| Pokémon Colosseum | USA | `GC6E01` | Supported and validated on the RG DS |
+| Pokémon Colosseum | Europe (En,Fr,De,Es,It) | `GC6P01` | Unsupported; rejected at the disc-ID check before boot |
+| Pokémon XD: Gale of Darkness | USA | `GXXE01` | Supported (untested/prerelease package) |
+| Pokémon XD: Gale of Darkness | Europe (En,Fr,De,Es,It) | `GXXP01` | Unsupported; rejected at the disc-ID check before boot |
+
+When the expected USA ISO is absent and the launchers find a known European ID in
+`gamedata/`, they print a clear “unsupported European/PAL disc image” message and exit
+non-zero instead of the generic missing-ISO error; they never rename, modify, or bypass
+an ISO. Japan is out of scope for this validation. European languages on the **USA**
+disc are a separate feature (`COLO_LANGUAGE` language packs made from the European discs);
+they are not European-ROM support.
+
 ## What was built (technical overview)
 
 The starting point is the **OrreDROID / Orre Launcher** native port and its game
@@ -98,10 +120,13 @@ The exact build/debug notes are in [`port/docs/BANANAOS-RGDS.md`](port/docs/BANA
 - **XD performance:** title/menu ~60 fps, field ~24–27 fps, battle ~18–23 fps sustained on
   the RG DS; the 30 fps gate is not met. Game logic and `sms_gx` CPU work dominate (GPU
   wait ~4 ms).
-- **XD Continue/load** was not validated in the untested build (the test card has no story
-  save); audio, the separate save directory and the full New Game → field → battle route
-  were verified.
+- **XD Continue/load:** validated on the RG DS by loading a copied slot 1 / auto-save in a
+  temporary card (`saves: slot 1 loaded`, `card: played on from the auto save`, `rc=0`); the
+  baseline did not exercise a full post-load story route.
 - **XD is marked untested/prerelease**; Colosseum is the validated 30 fps package.
+- **European/PAL ROMs are not supported:** `GC6P01`/`GXXP01` discs are rejected at the
+  disc-ID check; see [Regional ROM validation](#regional-rom-validation-usa-and-europe).
+  `COLO_LANGUAGE` packs for European languages on the USA disc are a separate feature.
 - The second display stays off; output is 640×480 on the upper panel.
 - Requires BananaOS's EasyPSP Mali runtime; there is no GLES fallback. The packages are
   self-distributed in PortMaster format and are not submitted to the official PortMaster

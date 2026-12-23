@@ -54,7 +54,26 @@ fi
 ISO="$GAMEDIR/gamedata/GC6E01.iso"
 BIN="$GAMEDIR/colosseum.aarch64"
 [ -x "$BIN" ] || { echo "COLO: missing binary $BIN"; exit 1; }
-[ -f "$ISO" ] || { echo "COLO: missing ISO $ISO"; echo "COLO: copy your own GC6E01 ISO to $GAMEDIR/gamedata/GC6E01.iso"; exit 1; }
+if [ ! -f "$ISO" ]; then
+    for f in "$GAMEDIR"/gamedata/*.iso "$GAMEDIR"/gamedata/*.gcm; do
+        [ -f "$f" ] || continue
+        id="$(head -c 6 "$f" 2>/dev/null)"
+        case "$id" in
+            GC6P01|GXXP01)
+                echo "COLO: unsupported European/PAL disc image: $f (ID $id)"
+                echo "COLO: this build requires the USA GC6E01 ISO at $GAMEDIR/gamedata/GC6E01.iso"
+                exit 1
+                ;;
+            GC6E01) ;;
+            *)
+                echo "COLO: unsupported disc image: $f (ID ${id:-unknown})"
+                echo "COLO: this build requires the USA GC6E01 ISO at $GAMEDIR/gamedata/GC6E01.iso"
+                exit 1
+                ;;
+        esac
+    done
+    echo "COLO: missing ISO $ISO"; echo "COLO: copy your own GC6E01 ISO to $GAMEDIR/gamedata/GC6E01.iso"; exit 1
+fi
 
 # --- EasyPSP Mali Vulkan driver (panfrost -> mali_kbase, restored on exit) ---
 EB_ROOT=/data/banana/easypsp

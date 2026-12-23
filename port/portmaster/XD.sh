@@ -55,7 +55,26 @@ fi
 ISO="$GAMEDIR/gamedata/GXXE01.iso"
 BIN="$GAMEDIR/xd.aarch64"
 [ -x "$BIN" ] || { echo "XD: missing binary $BIN"; exit 1; }
-[ -f "$ISO" ] || { echo "XD: missing ISO $ISO"; echo "XD: copy your own GXXE01 ISO to $GAMEDIR/gamedata/GXXE01.iso"; exit 1; }
+if [ ! -f "$ISO" ]; then
+    for f in "$GAMEDIR"/gamedata/*.iso "$GAMEDIR"/gamedata/*.gcm; do
+        [ -f "$f" ] || continue
+        id="$(head -c 6 "$f" 2>/dev/null)"
+        case "$id" in
+            GC6P01|GXXP01)
+                echo "XD: unsupported European/PAL disc image: $f (ID $id)"
+                echo "XD: this build requires the USA GXXE01 ISO at $GAMEDIR/gamedata/GXXE01.iso"
+                exit 1
+                ;;
+            GXXE01) ;;
+            *)
+                echo "XD: unsupported disc image: $f (ID ${id:-unknown})"
+                echo "XD: this build requires the USA GXXE01 ISO at $GAMEDIR/gamedata/GXXE01.iso"
+                exit 1
+                ;;
+        esac
+    done
+    echo "XD: missing ISO $ISO"; echo "XD: copy your own GXXE01 ISO to $GAMEDIR/gamedata/GXXE01.iso"; exit 1
+fi
 
 # --- EasyPSP Mali Vulkan driver (panfrost -> mali_kbase, restored on exit) ---
 EB_ROOT=/data/banana/easypsp

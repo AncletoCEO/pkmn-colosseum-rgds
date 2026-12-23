@@ -534,7 +534,10 @@ served stored as they are (`colo_language_open`, from `host/xd/online.c`'s `colo
 menu table and XD leaves it out. There are no official XD packs yet (they need XD's European disc, GXXP01); the extras tool's
 `make_language_packs.py XD_US.iso - OUT --template` writes every English line of XD for a fan translation.
 
-`COLO_LANGUAGE` unset (or `en`) changes nothing.
+`COLO_LANGUAGE` unset (or `en`) changes nothing. The European discs are used only as the
+source for language packs on the USA disc; the PAL releases (`GC6P01`/`GXXP01`) have a
+different executable/DOL/REL layout and are rejected by the USA build's disc-ID check
+(`host/dvd.c`), so they are not supported as direct ROM inputs by this build.
 
 ## Custom soundtrack
 

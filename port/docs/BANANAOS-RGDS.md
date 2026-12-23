@@ -175,13 +175,46 @@ The same port tree builds Pokémon XD: Gale of Darkness (USA, GXXE01) with `COLO
   field ~24–27 fps; battle ~18–23 fps sustained (44–56 ms/frame). `SMS_GX_STATS=120` shows
   `sms_gx` CPU time 17–23 ms/frame (copies ~6 ms, vertex decode 7–8 ms, batches ~5 ms) plus
   game logic, with GPU wait ~4 ms. **The 30 fps gate is not met for XD.**
-- Known limitation: Continue/load in XD was not validated (the test card has no story
-  save); saves live under `$HOME/.local/share/colo-port/xd/card-a` and XD's directory and
-  Colosseum's `card-a` remain separate.
+- Known limitation: Continue/load in XD now loads a copied slot 1/auto-save on the RG DS
+  (`saves: slot 1 loaded`, `card: played on from the auto save`, `rc=0`); a complete
+  post-load story route was not exercised in this baseline pass. Saves live under
+  `$HOME/.local/share/colo-port/xd/card-a` and XD's directory and Colosseum's `card-a` remain
+  separate.
 - `xd.zip` is the second PortMaster package (`XD.sh` + `xd/`), first shipped in the untested
   `0.0.2-untested` release together with `colosseum.zip`; `0.0.3-untested` carried the XD
   opening crash fix and `0.0.4-untested` the Colosseum new-save crash fix. The published
   `0.0.1-untested`, `0.0.2-untested` and `0.0.3-untested` tags remain untouched.
+
+## Regional ROM validation (USA and Europe)
+
+The RG DS ports are built from the USA decompilations and enforce the USA disc IDs at
+runtime: `host/dvd.c` compares the first six bytes of the disc against `GAME_ID`
+(`GC6E01` for Colosseum, `GXXE01` for XD) and rejects any other ID before boot. The
+European/PAL releases have different executables/layouts, not only different IDs:
+
+- Colosseum: USA `GC6E01` (1875 FST files; DOL text section 0 size `0x2633a0`) vs EUR
+  `GC6P01` (2009 files; `0x267f80`; localized files such as `cb_menu_fr.fsys`).
+- XD: USA `GXXE01` (2565 files; DOL text section 0 size `0x2e6f80`) vs EUR `GXXP01`
+  (2636 files; `0x2e8ee0`; localized files such as `battle_disk_doc_fr.fsys`).
+- The pinned decompilations expose no `GC6P01`/`GXXP01` PAL configuration, and the
+  build tools (`tools/game.py`, `env.sh`, `cflags.py`, `rels.py`) offer only the USA
+  targets; bypassing the disc-ID check would still hit the USA address/REL layout.
+
+| Game | Region | Disc ID | RG DS validation result |
+| --- | --- | --- | --- |
+| Pokémon Colosseum | USA | `GC6E01` | Supported; baseline validated (title/New Game/field/battle, audio, `rc=0`, panfrost restored) |
+| Pokémon Colosseum | Europe (En,Fr,De,Es,It) | `GC6P01` | Unsupported; binary rejects the disc ID with `is not GC6E01 (GC6P01)`, `rc=1`, no boot |
+| Pokémon XD: Gale of Darkness | USA | `GXXE01` | Supported (untested/prerelease); baseline validated |
+| Pokémon XD: Gale of Darkness | Europe (En,Fr,De,Es,It) | `GXXP01` | Unsupported; binary rejects the disc ID with `is not GXXE01 (GXXP01)`, `rc=1`, no boot |
+
+The RG DS rejection test used byte-exact header-preserving copies of the user-owned EUR
+ISOs for the disc-ID gate; the full images cannot proceed past that gate in the current
+USA build. When the expected USA ISO is absent and a known EUR ISO is present in
+`gamedata/`, `Colosseum.sh`/`XD.sh` print a clear unsupported European/PAL message and
+exit non-zero instead of the generic missing-ISO error; they never rename, modify, or
+bypass the ISO. `COLO_LANGUAGE` language packs made from the European discs are a
+separate localization feature for the **USA** disc, not European-ROM support. Japan is
+out of scope for this validation.
 
 ## Known limitations
 

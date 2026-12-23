@@ -149,6 +149,53 @@ if USA ISO absent and EUR ISO detected:
   leave `0.0.1-untested` through `0.0.4-untested` untouched; verify zips contain no
   game data.
 
+## Validation evidence
+
+### Procedure and template
+
+- Record each matrix row with: game, region, disc ID, language, binary/package hash,
+  invocation, log excerpt, exit code, boot/title/New Game/field/battle/audio/save/Continue,
+  clean exit/panfrost restoration, and files changed/cleanup state.
+- Use user-owned ISOs from the gitignored `ROM/` directory and temporary device copies;
+  use temporary `XDG_DATA_HOME`/save directories, never commit/rename/modify/package ISOs,
+  and clean up temporary files while restoring any device state.
+- Mark each row `PASS`, `FAIL expected unsupported`, or `BLOCKED (reason)`.
+
+### Local validation (host, pre-device)
+
+| Game | Image | Header | Size | Local evidence | Result |
+| --- | --- | --- | --- | --- | --- |
+| Colosseum | USA | `GC6E01` | 1,459,978,240 B | DOL offset `0x1ec00`; FST `0x3b9900` len `0xfa9c`, 1875 files; DOL text section 0 size `0x2633a0` | RG DS baseline PASS: fresh title/movies → New Game → `OUTSKIRT STAND` (floor 1); `PYRITE TOWN` (floor 15) and `PYRITE COLOSSEUM` (floor 35, `SNAGEM HEAD LEINE`) at 30.3 fps; save test wrote `.dat`/`.boxes`/`.stat` + auto save; Continue loaded `PYRITE TOWN` at 30.3 fps; audio 48000 Hz; `rc=0`; panfrost restored; updated-launcher smoke PASS |
+| Colosseum | Europe (`En,Fr,De,Es,It`) | `GC6P01` | 1,459,978,240 B | FST `0x406f00` len `0x10e83`, 2009 files; DOL text section 0 size `0x267f80` (differs from USA); localized entries such as `cb_menu_fr.fsys`, `cb_menu_ge.fsys` | RG DS launch test: `host/dvd.c` rejects 1 MiB header-preserving EUR copy with `is not GC6E01 (GC6P01)`, `rc=1`, no boot; launcher detection `rc=1`; all PAL languages rejected before language selection |
+| XD | USA | `GXXE01` | 1,459,978,240 B | DOL offset `0x20300`; FST `0x442100` len `0x15958`, 2565 files; DOL text section 0 size `0x2e6f80` | RG DS baseline PASS: fresh title/opening ship (`0x182`, without `COLO_SKIP_MOVIES`); with `COLO_SKIP_MOVIES=1`, title → New Game → `POKéMON HQ LAB` (floor 141) → battle `LOSTEN` (floor 549) at 30.3–30.4 fps; Continue loaded slot 1/auto-save from a copied save (`saves: slot 1 loaded`, `card: played on from the auto save`), `rc=0`; audio 48000 Hz; panfrost restored; updated-launcher smoke PASS |
+| XD | Europe (`En,Fr,De,Es,It`) | `GXXP01` | 1,459,978,240 B | FST `0x47cc00` len `0x16374`, 2636 files; DOL text section 0 size `0x2e8ee0` (differs from USA); localized entries such as `battle_disk_doc_fr.fsys` | RG DS launch test: `host/dvd.c` rejects 1 MiB header-preserving EUR copy with `is not GXXE01 (GXXP01)`, `rc=1`, no boot; launcher detection `rc=1`; all PAL languages rejected before language selection |
+
+- **Build metadata:** `port/tools/game.py`, `port/tools/env.sh`, `port/tools/cflags.py`,
+  and `port/tools/rels.py` offer only `GC6E01` (Colosseum) and `GXXE01` (XD); the pinned
+  decompilations expose no `GC6P01`/`GXXP01` PAL configuration. `host/dvd.c` compares the
+  first six disc bytes against `GAME_ID` and rejects other IDs. Bypassing the check cannot
+  fix the USA-address/REL-layout mismatch shown above.
+- **Launcher baseline (HEAD launcher):** with a temporary test dir containing only
+  `GC6P01.iso` (or `GXXP01.iso`), the old `Colosseum.sh`/`XD.sh` printed the generic
+  `missing ISO .../GC6E01.iso` (or `GXXE01.iso`) and exited `rc=1` without starting the
+  binary.
+- **New launcher detection (local):** with stub headers and real USA/EUR symlinked images,
+  `GC6P01`/`GXXP01` print the specific unsupported European/PAL message and exit `rc=1`;
+  unknown IDs print an unsupported-disc message and exit `rc=1`; missing ISO keeps the
+  existing message; when the USA ISO is present the existing launch path runs with
+  `rc=0` even if a European ISO is also present. `bash -n` passes for both scripts;
+  tests did not modify files.
+- **Execution results:** after the RG DS reboot, the device baseline and EUR rejection tests were executed
+  on the RG DS. The EUR launch test used byte-exact 1 MiB header-preserving copies of the user-owned
+  EUR ISOs (the full images were not copied to the device; `host/dvd.c` reads 0x440 and rejects before
+  any other disc access). The final updated packages were installed preserving the USA ISOs
+  (`GC6E01.iso`/`GXXE01.iso`, 1,459,978,240 B each), real saves and user files; temporary test
+  files were removed. Two exploratory test-aid sequences (`COLO_TEST_STORY` from the menu and test
+  battle from a fresh field state) exited `rc=139`; the safe fresh→field→story→battle route and all
+  baseline checks passed, with no binary/game-code changes, and the test-only crash reports were
+  removed. Final package zips: `colosseum.zip` 29,978,077 B (`89b0f234…cd2e4462`) and `xd.zip`
+  30,570,168 B (`6571e422…feddb6df`); both were installed on the device and verified.
+
 ## Decisiones
 
 - **memory_key:** validate-usa-eur-roms-scope
@@ -163,7 +210,7 @@ if USA ISO absent and EUR ISO detected:
   ISOs and document the concrete result.
   **Refs:** `port/host/game.h` ; `port/host/dvd.c` ; `port/tools/game.py` ;
   `port/docs/PC-PORT.md`
-  **Estado:** propuesto
+  **Estado:** aprobado
 
 - **memory_key:** validate-usa-eur-roms-assets
   **Elección:** Use user-owned USA and EUR ISOs kept in the gitignored `ROM/` directory
@@ -175,7 +222,7 @@ if USA ISO absent and EUR ISO detected:
   data from git/zips; renaming would bypass only the header check, not the USA-linked
   DOL/REL layout, so it would produce misleading validation results.
   **Refs:** `.gitignore` ; `README.md` ; `port/host/dvd.c` ; `port/portmaster/build_zip.sh`
-  **Estado:** propuesto
+  **Estado:** aprobado
 
 - **memory_key:** validate-usa-eur-roms-matrix
   **Elección:** Validate both games across both regions and every language offered by
@@ -189,7 +236,7 @@ if USA ISO absent and EUR ISO detected:
   gates every disc on `GAME_ID` in `host/dvd.c`.
   **Refs:** `port/host/dvd.c` ; `port/portmaster/Colosseum.sh` ;
   `port/portmaster/XD.sh` ; `port/docs/BANANAOS-RGDS.md`
-  **Estado:** propuesto
+  **Estado:** aprobado
 
 - **memory_key:** validate-usa-eur-roms-launcher
   **Elección:** When the expected USA ISO is absent, add small launcher detection for
@@ -203,7 +250,7 @@ if USA ISO absent and EUR ISO detected:
   the validated USA path or hiding the real host rejection.
   **Refs:** `port/portmaster/Colosseum.sh` ; `port/portmaster/XD.sh` ;
   `port/tools/blank_disc.py` ; `port/host/dvd.c`
-  **Estado:** propuesto
+  **Estado:** aprobado
 
 - **memory_key:** validate-usa-eur-roms-language-packs
   **Elección:** Treat `COLO_LANGUAGE` language packs (made from European discs for the
@@ -216,7 +263,7 @@ if USA ISO absent and EUR ISO detected:
   layout and IDs that the current USA build rejects.
   **Refs:** `port/host/language.c` ; `port/docs/PC-PORT.md` ;
   `port/host/gba_virtual.c` ; `port/host/randomizer.c`
-  **Estado:** propuesto
+  **Estado:** aprobado
 
 - **memory_key:** validate-usa-eur-roms-release
   **Elección:** Document the USA/EUR matrix in the root and package READMEs and
@@ -230,4 +277,4 @@ if USA ISO absent and EUR ISO detected:
   **Refs:** `README.md` ; `port/portmaster/colosseum/README.md` ;
   `port/portmaster/xd/README.md` ; `port/docs/BANANAOS-RGDS.md` ;
   `port/portmaster/build_zip.sh`
-  **Estado:** propuesto
+  **Estado:** aprobado

@@ -18,6 +18,16 @@ installed side by side; each keeps its own ISO, binary and saves.
   `xd/gamedata/GXXE01.iso`. No game data is included in this package.
 - Audio uses the device's ALSA output; no external SDL or GPU drivers are bundled.
 
+## Regional ROM support
+
+This package runs the **USA** XD release (`GXXE01`) only. European/PAL images (`GXXP01`,
+En/Fr/De/Es/It) are not supported by this build: `host/dvd.c` rejects the disc ID before
+boot, and the compiled game code/DOL/REL layout is for the USA release. If only a
+`GXXP01` ISO is present in `gamedata/`, `XD.sh` prints a specific unsupported
+European/PAL message and exits non-zero; it never renames or modifies the ISO. European
+languages on the USA disc are a separate `COLO_LANGUAGE` language-pack feature (no
+official XD packs yet), not European-ROM support.
+
 ## Install (manual / zip)
 
 1. Copy this package (`XD.sh` and the `xd/` folder) into `/data/roms/ports/`
@@ -64,8 +74,9 @@ build; see `port/docs/BANANAOS-RGDS.md` in the source tree for the profile break
 ## Known issues (untested build)
 
 - **Performance below the 30 fps target:** battle ~18–23 fps and field ~24–27 fps.
-- **Continue/load in XD** was not validated in this untested build; audio output and the
-  separate save directory (`$HOME/.local/share/colo-port/xd/card-a`) were verified.
+- **Continue/load in XD:** validated on the RG DS by loading a copied slot 1 / auto-save in a
+  temporary card (`saves: slot 1 loaded`, `card: played on from the auto save`, `rc=0`); a
+  complete post-load story route was not part of this baseline pass.
 - This build is marked **untested/prerelease**; Colosseum's package and saves are not
   modified by installing/using this XD package.
 

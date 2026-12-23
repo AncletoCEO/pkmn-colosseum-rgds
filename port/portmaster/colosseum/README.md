@@ -25,6 +25,16 @@ and the pkmn-colosseum decompilation.
   `colosseum/gamedata/GC6E01.iso`. No game data is included in this package.
 - Audio uses the device's ALSA output; no external SDL or GPU drivers are bundled.
 
+## Regional ROM support
+
+This package runs the **USA** Colosseum release (`GC6E01`) only. European/PAL images
+(`GC6P01`, En/Fr/De/Es/It) are not supported by this build: `host/dvd.c` rejects the
+disc ID before boot, and the compiled game code/DOL/REL layout is for the USA release.
+If only a `GC6P01` ISO is present in `gamedata/`, `Colosseum.sh` prints a specific
+unsupported European/PAL message and exits non-zero; it never renames or modifies the
+ISO. European languages on the USA disc are a separate `COLO_LANGUAGE` language-pack
+feature, not European-ROM support.
+
 ## Install (manual / zip)
 
 1. Copy this package (`Colosseum.sh` and the `colosseum/` folder) into
