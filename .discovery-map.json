@@ -1,0 +1,20 @@
+{
+  "last_updated": "2026-12-23T14:54:45.744Z",
+  "total_files": 1352,
+  "tree_summary": {
+    ".commandcode": 64,
+    ".opencode": 1,
+    "aspec": 12,
+    "port": 1266,
+    "ROM": 2
+  },
+  "root_files": [
+    ".ancletorc",
+    ".gitignore",
+    ".mcp.json",
+    "AGENTS.md",
+    "LICENSE",
+    "PRODUCT.md",
+    "README.md"
+  ]
+}

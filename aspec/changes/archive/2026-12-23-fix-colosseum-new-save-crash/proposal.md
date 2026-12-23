@@ -143,12 +143,12 @@ Nuevo build Colosseum (mismo código de juego)
   **Elección:** Corregir el cierre recompilando Colosseum con el fix compartido de varargs Apple→AAPCS (`host/sdk.c`, `tools/link_macos.py`, `va_shims.s`) y el crash report arm64 actual; mantener intacto el código del juego y el selector de save slots.
   **Descartado:** Workarounds en el launcher (`COLO_SAVE_SLOTS=0`, ocultar New Game o exigir una tarjeta sin saves); parchear el decomp sin evidencia; seguir usando el binario viejo de `0.0.1`–`0.0.3`.
   **Justificación:** El crash es `strlen` con puntero chico en `libc+0x9d588`, la misma firma que el crash de XD corregido en `e6611a0`; el binario de Colosseum no tiene `colo_v_GSlogWrite` ni shim `colo_va_colo_GSlogWrite`. Recompilar reutiliza el fix ya probado en XD y no cambia la lógica del juego.
-  **Refs:** `port/host/sdk.c` ; `port/tools/link_macos.py` ; `port/host/crash.c` ; `port/build/link/va_shims.s` ; `aspec/changes/port-pokemon-xd-rgds/proposal.md` ; `port/docs/BANANAOS-RGDS.md`
-  **Estado:** aprobado (implementado y validado 2026-12-23)
+  **Refs:** `port/host/sdk.c` ; `port/tools/link_macos.py` ; `port/host/crash.c` ; `port/build/link/va_shims.s` ; `port/portmaster/xd/README.md` ; `port/docs/BANANAOS-RGDS.md`
+  **Estado:** aprobado
 
 - **memory_key:** colosseum-new-save-crash-release-flow
   **Elección:** Empaquetar el `colosseum.zip` corregido y publicar una release nueva (`0.0.4-untested`) con `colosseum.zip` + `xd.zip` + `.sha256`, actualizando README/docs; no reescribir assets ni tags de `0.0.1`–`0.0.3`.
   **Descartado:** Reemplazar el asset de `0.0.3-untested` o dejar el fix solo en el dispositivo sin release reproducible.
   **Justificación:** El repositorio ya publica releases con ambos juegos y tag reproducible por milestone; mantener los tags anteriores estables permite volver a builds previas y que el fix llegue a quien descargue el paquete.
   **Refs:** `port/portmaster/build_zip.sh` ; `README.md` ; `port/portmaster/colosseum/README.md` ; `port/docs/BANANAOS-RGDS.md`
-  **Estado:** aprobado (release `0.0.4-untested` con ambos zips)
+  **Estado:** aprobado

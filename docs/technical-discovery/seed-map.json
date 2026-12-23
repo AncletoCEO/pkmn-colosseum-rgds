@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-23T15:01:25.326Z",
+  "docs": {
+    "index.md": ["README.md", "port", "aspec", "AGENTS.md", "PRODUCT.md"],
+    "overview.md": ["README.md", "port", "aspec"],
+    "setup.md": ["port", "PRODUCT.md", "AGENTS.md", "README.md"],
+    "decisions.md": ["port", "aspec", "README.md", "AGENTS.md", "PRODUCT.md", ".gitignore"],
+    "integrations.md": ["port", "README.md"],
+    "units/_map.md": ["port", "aspec", "README.md"],
+    "unknowns.md": ["port", "README.md", "PRODUCT.md", ".gitignore"],
+    "inventory.md": ["README.md", "LICENSE", "AGENTS.md", "PRODUCT.md", "aspec", "port", ".gitignore"],
+    "units/lanzador-rgds.md": ["port", "README.md"],
+    "units/compilacion-enlace.md": ["port"],
+    "units/batalla-online.md": ["port"]
+  }
+}

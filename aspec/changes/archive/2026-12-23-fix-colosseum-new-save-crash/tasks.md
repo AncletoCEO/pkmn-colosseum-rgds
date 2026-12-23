@@ -27,6 +27,6 @@
 - [x] 3.1 Actualizar `README.md` raíz, `port/portmaster/colosseum/README.md`, `port/docs/BANANAOS-RGDS.md` y notas de release con el fix y la validación (sin datos del juego). Actualizados los tres README/docs y las notas de `0.0.4-untested`; `colosseum.zip` rehecho con el README nuevo.
 - [x] 3.2 Publicar la release nueva (`0.0.4-untested`) con `colosseum.zip`, `xd.zip` y sus `.sha256`; verificar tag/commit y hashes; no modificar `0.0.1-untested`, `0.0.2-untested` ni `0.0.3-untested`. Publicada `0.0.4-untested` con `colosseum.zip` (29,977,606 B, SHA-256 `176798b7…167e66`), `xd.zip` (30,569,626 B, SHA-256 `a1b61199…41b0f3b`) y sus `.sha256`; tags anteriores intactos.
 - [x] 3.3 Actualizar `proposal.md`/`tasks.md`/delta spec con resultados reales.
-- [ ] 3.4 Cerrar el change con `/cleto-archive` al finalizar (pendiente de invocar el archive).
+- [x] 3.4 Cerrar el change con `/cleto-archive` al finalizar (pendiente de invocar el archive). Archivado 2026-12-23.
 
 E2E web no aplica: es un port nativo sobre hardware RG DS/BananaOS; la validación es en dispositivo y no hay suite web/Playwright declarada.

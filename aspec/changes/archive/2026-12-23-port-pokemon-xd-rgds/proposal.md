@@ -10,6 +10,14 @@ El árbol de `port/` ya contiene soporte XD (host `host/xd/`, parches `patches/s
 
 Compilar y validar Pokémon XD con el mismo port nativo arm64 y la misma pila de render/audio/DRM del RG DS, y empaquetarlo como un segundo zip PortMaster en las releases:
 
+### Resultado de la implementación (2026-12-23)
+
+- Build XD arm64/Linux validado (decomp `919b713…`, 550 unidades/554 objetos, `build/xd` ELF64 AArch64 81 MB), paquete `xd.zip` con título completo y screenshot real, caché aislada y saves en `$HOME/.local/share/colo-port/xd`.
+- Crash de opening ship scene (`floor 0x182`) diagnosticado y corregido en host/linker (`colo_v_GSlogWrite`/`colo_v_OSPanic`, shims `va_shims.s` para imports redefinidos) + fixes arm64 de crash report; validado New Game sin `COLO_SKIP_MOVIES` → opening scene → campo `POKéMON HQ LAB` (141) → batalla `LOSTEN` (549), `rc=0`.
+- Releases: `0.0.2-untested` (primer XD), `0.0.3-untested` (fix del crash XD, README raíz con ambos juegos, explicación técnica y atribuciones) y `0.0.4-untested` (mismo `xd.zip`, SHA-256 `a1b61199…41b0f3b`, junto al fix de Colosseum).
+- Limitaciones documentadas: performance XD por debajo de 30 fps (campo ~24–27, batalla ~18–23) y Continue/carga XD sin validar; calidad untested/prerelease.
+- Tareas de implementación/validación/release completas; cierre administrativo en 4.4 (`/cleto-archive`).
+
 ```text
 Release (nueva)
 ├─ colosseum.zip
@@ -60,35 +68,35 @@ Release (nueva)
   **Descartado:** Meter XD dentro del zip de Colosseum o usar un único binario para ambos juegos.
   **Justificación:** Colosseum y XD tienen distinto ID de juego, binario (`COLO_GAME=xd`), decomp, ISO y metadata; paquetes separados permiten instalar/actualizar uno sin tocar el otro y encajan con el pedido de un segundo zip.
   **Refs:** `port/tools/game.py` ; `port/host/game.h` ; `port/portmaster/` ; `aspec/specs/colosseum-rgds/spec.md`
-  **Estado:** propuesto
+  **Estado:** aprobado
 
 - **memory_key:** colosseum-xd-build-reuse
   **Elección:** Reutilizar el port arm64 existente (host `host/xd/`, parches `patches/series-xd/`, renderer `sms_gx`, DRM/KMS, audio y tuning `-O3 -mcpu=cortex-a55`) y compilar XD con `COLO_GAME=xd` desde el decomp `chasem-dev/Pokemon-XD-Decomp` en `919b713…`.
   **Descartado:** Crear un backend/renderer o fork separado para XD; actualizar el decomp fuera del commit pineado.
   **Justificación:** El árbol y el CI ya contemplan XD con el mismo host/renderer y solo 550 unidades de juego; reutilizar los fixes compartidos reduce riesgo y mantiene el paquete coherente.
   **Refs:** `port/tools/ci/linux-build.sh` ; `port/tools/xd_units.json` ; `port/patches/series-xd/` ; https://github.com/chasem-dev/Pokemon-XD-Decomp
-  **Estado:** propuesto
+  **Estado:** aprobado
 
 - **memory_key:** colosseum-xd-performance-gate
   **Elección:** Aplicar el mismo gate que Colosseum: 30 fps sostenidos en campo y batalla con `COLO_FPS=30`, 1×, 4:3, audio habilitado y extras desactivados; si no se cumple, pausar y decidir tuning/limitación antes de publicar.
   **Descartado:** Publicar XD solo por “bootea” sin medir rendimiento sostenido o bajar el perfil sin aprobación.
   **Justificación:** El rendimiento de XD en RK3568 es el principal desconocido; el objetivo de la RG DS sigue siendo jugabilidad sostenida a 30 fps.
   **Refs:** `port/docs/BANANAOS-RGDS.md` ; `port/docs/PC-PORT.md` ; `port/ext/sms_gx/src/vk/glvk_device.cpp`
-  **Estado:** propuesto
+  **Estado:** enmendado
 
 - **memory_key:** colosseum-xd-cache-and-data-boundary
   **Elección:** Leer `xd/gamedata/GXXE01.iso` directo, guardar XD en `$XDG_DATA_HOME/colo-port/xd/card-a` y aislar la caché de shaders/pipelines de XD de la de Colosseum.
   **Descartado:** Extraer la ISO, compartir el archivo de caché de shaders/pipelines entre ambos juegos o empaquetar datos/drivers.
   **Justificación:** Evita duplicar 1.4 GB, respeta la regla de datos del jugador y evita que los 1291 programas de XD contaminen la caché de Colosseum (1099); los saves ya están separados en `host/card.c`.
   **Refs:** `ROM/Pokemon XD - Gale of Darkness (USA).iso` ; `port/host/card.c` ; `port/host/xd/shader_keys.inc` ; `port/host/shader_keys.inc`
-  **Estado:** propuesto
+  **Estado:** aprobado
 
 - **memory_key:** colosseum-xd-release-flow
   **Elección:** Crear una release/tag nueva con `colosseum.zip` y `xd.zip` como assets y notas/SHA-256; no mover ni reescribir el tag `0.0.1-untested`.
   **Descartado:** Reescribir el tag/release `0.0.1-untested` existente o publicar solo el asset sin el código fuente correspondiente en el tag.
   **Justificación:** El tag publicado debe seguir siendo reproducible y el nuevo release debe contener el código del launcher/paquete XD; ambos zips salen del mismo commit validado.
   **Refs:** `aspec/changes/archive/2026-12-22-port-pokemon-colosseum-rgds/proposal.md` ; `port/portmaster/`
-  **Estado:** propuesto
+  **Estado:** aprobado
 
 - **memory_key:** colosseum-xd-untested-release
   **Elección:** Publicar Pokémon XD: Gale of Darkness como segundo zip (`xd.zip`) en la release `0.0.2-untested` junto a `colosseum.zip`, con nombre completo y screenshot real 640×480 en el paquete, documentando el crash de la opening ship scene (`floor 0x182`) y los FPS por debajo de 30 como known issues.
@@ -101,5 +109,5 @@ Release (nueva)
   **Elección:** Corregir el crash del opening ship scene en host/linker (`colo_v_GSlogWrite`, `colo_v_OSPanic`, shims Apple→AAPCS en `va_shims.s` para imports redefinidos) y arreglar el reporte de crash arm64 (`Machine.r[32]`, fallback `/proc/self/mem`), manteniendo la performance por debajo de 30 fps como limitación documentada hasta la prueba en device.
   **Descartado:** Depender de `COLO_SKIP_MOVIES` para jugar, tocar el código del juego o recompilar las 554 unidades de juego con `-O3` (invalidaba la caché IR de 3270 pasos).
   **Justificación:** El stack completo mostró que el crash era un mismatch de ABI de varargs entre el juego (Apple arm64) y `colo_GSlogWrite` (AAPCS), no un bug del juego; el shim reutiliza el mecanismo existente de `tools/link_macos.py` y corrige también `OSPanic`. La corrida validada llegó de título → opening scene → campo `POKéMON HQ LAB` → batalla `LOSTEN` con `rc=0`. Se publicó como `0.0.3-untested` junto con `colosseum.zip` y un README raíz con ambos juegos, explicación técnica y atribuciones.
-  **Refs:** `port/host/sdk.c` ; `port/tools/link_macos.py` ; `port/host/crash.c` ; `port/portmaster/xd/README.md` ; `aspec/changes/port-pokemon-xd-rgds/tasks.md`
+  **Refs:** `port/host/sdk.c` ; `port/tools/link_macos.py` ; `port/host/crash.c` ; `port/portmaster/xd/README.md` ; `port/docs/BANANAOS-RGDS.md`
   **Estado:** aprobado
