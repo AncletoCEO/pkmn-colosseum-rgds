@@ -194,7 +194,10 @@ if USA ISO absent and EUR ISO detected:
   battle from a fresh field state) exited `rc=139`; the safe fresh→field→story→battle route and all
   baseline checks passed, with no binary/game-code changes, and the test-only crash reports were
   removed. Final package zips: `colosseum.zip` 29,978,077 B (`89b0f234…cd2e4462`) and `xd.zip`
-  30,570,168 B (`6571e422…feddb6df`); both were installed on the device and verified.
+  30,570,168 B (`6571e422…feddb6df`); both were installed on the device and verified. Published
+  tag/release `0.0.5-untested` at commit `b440e1f` with those zips and their `.sha256` assets:
+  https://github.com/AncletoCEO/pkmn-colosseum-rgds/releases/tag/0.0.5-untested ; earlier tags
+  `0.0.1-untested` through `0.0.4-untested` were left untouched.
 
 ## Decisiones
 
