@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "0.44.0",
-  "installedAt": "2026-12-22T05:08:46.123Z",
+  "version": "0.46.0",
+  "installedAt": "2026-12-23T15:24:02.359Z",
   "installedPaths": {
     "templates": [
       "AGENTS.md",
