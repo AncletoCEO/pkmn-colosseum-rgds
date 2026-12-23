@@ -1,0 +1,168 @@
+# Pokémon Colosseum + Pokémon XD: Gale of Darkness — native ports for Anbernic RG DS (BananaOS)
+
+Native aarch64 ports of **Pokémon Colosseum (USA, GC6E01)** and **Pokémon XD: Gale of
+Darkness (USA, GXXE01)** for the Anbernic RG DS running BananaOS. Both games are rebuilt
+from their decompilations, run on the device's EasyPSP Mali Vulkan runtime with a direct
+DRM/KMS scanout swapchain on the upper 640×480 panel, and are distributed as separate
+PortMaster packages so they can be installed side by side without sharing saves or caches.
+
+No game data is included in this repository or in the packages. You must supply your own
+legally owned ISO images.
+
+## Packages
+
+| Game | Release asset | Launcher | ISO path on device | Status |
+| --- | --- | --- | --- | --- |
+| Pokémon Colosseum (USA, GC6E01) | `colosseum.zip` | `Colosseum.sh` + `colosseum/` | `colosseum/gamedata/GC6E01.iso` | Validated on RG DS: field ~30.1–30.2 fps, battle ~30.3 fps |
+| Pokémon XD: Gale of Darkness (USA, GXXE01) | `xd.zip` | `XD.sh` + `xd/` | `xd/gamedata/GXXE01.iso` | Untested/prerelease: playable, performance below 30 fps |
+
+Current release: **`0.0.3-untested`** — includes both `colosseum.zip` and `xd.zip` (plus
+`.sha256` files). `0.0.2-untested` was the first XD release; `0.0.3-untested` fixes the
+XD opening ship scene crash described below. The earlier `0.0.1-untested` Colosseum release
+remains untouched.
+
+## Requirements and installation
+
+- Anbernic RG DS (RK3568, 4× Cortex-A55, Mali-G52 2EE, 3 GB RAM) running **BananaOS**.
+- **EasyPSP Mali** runtime installed at `/data/banana/easypsp` (`mali_kbase.ko`,
+  `libMaliVulkan.so.1`, `libvulkan.so.1`, `mali.json`). Without it the launcher reports the
+  missing runtime and exits instead of starting a black screen.
+- Your own ISO:
+  - `/data/roms/ports/colosseum/gamedata/GC6E01.iso` for Colosseum.
+  - `/data/roms/ports/xd/gamedata/GXXE01.iso` for XD.
+- Install each zip into `/data/roms/ports/` (PortMaster format) and launch the game from the
+  Ports shelf. `XD.sh` uses its own `xd/` folder, shader cache and save directory, so
+  installing or running XD does not touch Colosseum's files, saves or ISO.
+- Audio uses the device's ALSA output. No SDL, game data or GPU drivers are bundled.
+
+## What was built (technical overview)
+
+The starting point is the **OrreDROID / Orre Launcher** native port and its game
+decompilations (`pkmn-colosseum` for Colosseum; `chasem-dev/Pokemon-XD-Decomp` pinned at
+`919b71308ac76bf788b5ad8b67c8f7830793eaf1` for XD). The RG DS work adapts that port to the
+RG DS's BananaOS, Mali-G52 and 640×480 DRM/KMS display:
+
+- **Game code and host:** the game's decompiled C/C++ units are compiled for arm64 with
+  the Apple AArch64 ABI (`arm64-apple-macos11.0-elf`, as the PC/macOS port does) and linked
+  into an image mapped at the port's guest base. A host C/C++ harness supplies the SDK,
+  memory mapping, thread switching, input, crash reporting and audio, while the renderer
+  (`ext/sms_gx`) implements the GameCube GX/GD API on top of its Vulkan backend.
+- **Rendering on RG DS:** EasyPSP Mali Vulkan (`mali_kbase`) with a direct DRM/KMS
+  scanout swapchain on the upper panel at 640×480, 4:3, 1× internal resolution. The present
+  path queues the page flip and uses a **one-frame pipelined present** (frame N is recorded
+  and submitted while frame N−1 is presented), so GPU waits overlap the next frame; a
+  clip-distance fallback avoids `libmali` crashes on shaders using `gl_ClipDistance`.
+  `sms_gx` and the host are built with `-O3 -mcpu=cortex-a55`; game units keep the
+  decomp-matched `-O2` backend.
+- **Audio:** the game's 32 kHz blocks are resampled by SDL2/ALSA to 48 kHz. `host/audio.c`
+  works around a NULL-pointer bug in the device's SDL 2.32.10
+  `SDL_GetDefaultAudioInfo` so audio starts cleanly.
+- **Launchers:** PortMaster `control.txt`, `mod_BananaOS.txt`, `get_controls` and
+  `pm_finish` integration; the RG DS `retrogame_joypad` is read through SDL (no gptokeyb).
+  The launcher switches panfrost to `mali_kbase`, sets the GPU to 800 MHz and CPU governor
+  to `performance`, applies the 30 fps / 1× / 4:3 profile, and restores governors and
+  panfrost when the game exits.
+- **Isolation:** Colosseum saves live in `$HOME/.local/share/colo-port` and use
+  `$HOME/.cache/sms-port`; XD saves live in `$HOME/.local/share/colo-port/xd` and use
+  `$HOME/.cache/xd-port/sms-port`. XD has 1291 known shader programs (Colosseum: 1099), all
+  precompiled in the background.
+- **XD crash fix (`0.0.3-untested`):** entering the opening ship scene (`floor 0x182`) after
+  New Game used to SIGSEGV in `libc` (`strlen(5)`). The game image uses the arm64 Apple
+  variadic ABI (variadic arguments on the stack), while the host's `colo_GSlogWrite` and
+  `OSPanic` read them with the AAPCS `va_list` layout; `peopleWaitSyncMotion`'s
+  `GSlogWrite("[%s] people[%d,%d]", __FUNCTION__, ...)` therefore read `x1 = 5` instead of
+  the format argument. `host/sdk.c` now exposes `colo_v_GSlogWrite` / `colo_v_OSPanic`, and
+  `tools/link_macos.py` maps redefined variadic imports (`colo_GSlogWrite` ← `GSlogWrite`)
+  to the Apple→AAPCS `va_shims.s` thunks. Crash-report diagnostics for arm64 were also fixed
+  (`Machine.r[32]` instead of truncating at 16 registers, and a `/proc/self/mem` fallback
+  where the BananaOS kernel returns `ENOSYS` for `process_vm_readv`). Validated on the RG DS:
+  New Game → opening ship scene → field `POKéMON HQ LAB` (floor 141) → battle `LOSTEN`
+  (floor 549), `rc=0`.
+- **Colosseum specifics:** built from `pkmn-colosseum` at the pinned base commit, with the
+  RG DS patch series (`port/patches/series/`) including `272-fps-120.patch`; sustained
+  ~30 fps in field and battle on the device.
+
+The exact build/debug notes are in [`port/docs/BANANAOS-RGDS.md`](port/docs/BANANAOS-RGDS.md),
+[`port/docs/PC-PORT.md`](port/docs/PC-PORT.md) and
+[`port/docs/DEVELOPMENT.md`](port/docs/DEVELOPMENT.md). The packaging script is
+`port/portmaster/build_zip.sh` (run with `all`, `colosseum` or `xd`).
+
+## Known limitations
+
+- **XD performance:** title/menu ~60 fps, field ~24–27 fps, battle ~18–23 fps sustained on
+  the RG DS; the 30 fps gate is not met. Game logic and `sms_gx` CPU work dominate (GPU
+  wait ~4 ms).
+- **XD Continue/load** was not validated in the untested build (the test card has no story
+  save); audio, the separate save directory and the full New Game → field → battle route
+  were verified.
+- **XD is marked untested/prerelease**; Colosseum is the validated 30 fps package.
+- The second display stays off; output is 640×480 on the upper panel.
+- Requires BananaOS's EasyPSP Mali runtime; there is no GLES fallback. The packages are
+  self-distributed in PortMaster format and are not submitted to the official PortMaster
+  repositories.
+
+## Licences and attribution
+
+### This port
+
+- **RG DS / BananaOS port, launchers, packaging and documentation:** MIT License,
+  Copyright (c) 2026 Ancleto Molinari — see [`LICENSE`](LICENSE) and the per-package
+  `licenses/` folders.
+
+### Upstream ports and decompilations
+
+- **OrreDROID / Orre Launcher / OrreiOS** — MIT License, Copyright (c) 2026 the Orre
+  Launcher, OrreiOS and OrreDROID contributors. The games' PC port and Orre Launcher are by
+  the [Orre Launcher](https://github.com/chasem-dev/orre-launcher) developers: **chasem-dev,
+  Chrestopher, ikevik, Count-Sheep** and everyone else in the history. OrreDROID is built on
+  their work and on [OrreiOS](https://github.com/ThConMan/OrreiOS).
+- **Pokémon Colosseum decompilation:** [dougchansan/pkmn-colosseum](https://github.com/dougchansan/pkmn-colosseum),
+  with the port's fork and pinned base at
+  [chasem-dev/pkmn-colosseum](https://github.com/chasem-dev/pkmn-colosseum) (base commit
+  `c2684d5dfc059603c7cb4c0063a9c383b5de8111`).
+- **Pokémon XD: Gale of Darkness decompilation:**
+  [chasem-dev/Pokemon-XD-Decomp](https://github.com/chasem-dev/Pokemon-XD-Decomp), pinned at
+  commit `919b71308ac76bf788b5ad8b67c8f7830793eaf1`.
+- **sms_gx renderer:** from [chasem-dev/sms-pc-port](https://github.com/chasem-dev/sms-pc-port)
+  (MIT).
+- **Language packs / extras:** [chasem-dev/pokemon-colosseum-extras](https://github.com/chasem-dev/pokemon-colosseum-extras)
+  (MIT unless noted there; the RG DS package contains no language packs).
+- **THP decoders and Dolphin SDK sources:** the Dolphin SDK's THP decoders from the Super
+  Mario Sunshine decompilation (`chasem-dev/sms-english`, a fork of `doldecomp/sms`) with
+  `sms-pc-port` host patches (`port/ext/sms_thp`); the `dolphin_sdk` headers/GD sources come
+  from `chasem-dev/sms-english` at commit `967436b8c623834d38a57d34923775f45eca8861`
+  (CC0), and `port_headers` from `chasem-dev/sms-pc-port` at commit
+  `40f26ac7ce5addba299ce817f636d0eca677162c` (MIT).
+- **Development/regression tooling references:** the Dolphin emulator
+  ([dolphin-emu/dolphin](https://github.com/dolphin-emu/dolphin)) is used as a
+  memory-trace oracle for regression checks (`tools/regress`), and the controller database
+  comes from [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB).
+
+### Third-party components in the source tree
+
+Each component keeps its own licence; the copies in the tree are authoritative:
+
+- **mGBA** (GBA core, `port/ext/mgba`) — MPL 2.0, Copyright © 2013–2023 Jeffrey Pfau. Its
+  bundled components include inih (BSD 3-Clause, Ben Hoyt), LZMA SDK, MurmurHash3 by Austin
+  Appleby, getopt for MSVC and SQLite3 (public domain).
+- **Inter font** (`port/ext/inter`) — SIL Open Font License 1.1 (see `LICENSE.txt`).
+- **dolphin_sdk headers** (`port/ext/dolphin_sdk`) — CC0 1.0.
+- **port_headers** (`port/ext/port_headers`) — MIT.
+- **stb** (`port/ext/stb`, from [nothings/stb](https://github.com/nothings/stb), by Sean
+  Barrett) — public domain / MIT (`stb_truetype`, `stb_vorbis`).
+- **audio_decoders** (`port/ext/audio_decoders`, `dr_mp3` / `dr_flac` / `dr_wav` from
+  [mackron/dr_libs](https://github.com/mackron/dr_libs) at commit `da35f9d`, by David Reid)
+  — public domain / MIT-0 / MIT as stated in each file.
+- **glslang, Vulkan headers, THP decoders and other bundled helper sources** — their
+  respective permissive licences as recorded in their source folders.
+- **AdrenoTools** (`port/ext/adrenotools`, source tree/Android side) — BSD 2-Clause.
+- **tools/pbr2pkx** (source tree tooling) — GPL 3.0.
+- **SDL2** (`libSDL2-2.0.so.0`) and the **EasyPSP Mali Vulkan runtime** are system/device
+  components supplied by BananaOS; they are not redistributed in the packages.
+
+### Game copyrights
+
+Pokémon Colosseum and Pokémon XD: Gale of Darkness, their names, data and any extracted
+assets are © Nintendo / Creatures / GAME FREAK / The Pokémon Company. This project is not
+affiliated with or endorsed by Nintendo, Creatures, GAME FREAK or The Pokémon Company. No
+game code or data is included; you must provide your own legally owned disc images.

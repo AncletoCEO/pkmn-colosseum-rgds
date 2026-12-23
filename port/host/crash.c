@@ -185,7 +185,14 @@ static int peek(const void* addr, void* out, size_t n)
     return mach_vm_read_overwrite(mach_task_self(), (mach_vm_address_t)(uintptr_t)addr, n, (mach_vm_address_t)(uintptr_t)out, &got) == KERN_SUCCESS && got == n;
 #else
     struct iovec l = {out, n}, r = {(void*)addr, n};
-    return process_vm_readv(getpid(), &l, 1, &r, 1, 0) == (ssize_t)n;
+    if (process_vm_readv(getpid(), &l, 1, &r, 1, 0) == (ssize_t)n) return 1;
+#ifdef __linux__
+    static int mem_fd = -2;
+    if (mem_fd == -2) mem_fd = open("/proc/self/mem", O_RDONLY | O_CLOEXEC);
+    return mem_fd >= 0 && pread(mem_fd, out, n, (off_t)(uintptr_t)addr) == (ssize_t)n;
+#else
+    return 0;
+#endif
 #endif
 }
 static int peek32(gptr a, u32* v) { u32 x; if (!peek(G(a), &x, 4)) return 0; *v = __builtin_bswap32(x); return 1; }
@@ -403,7 +410,7 @@ static void describe(u64 a, char* o, size_t n)
 /* ---------------------------------------------------------------- the report */
 /* the machine state at the crash, from either system */
 typedef struct {
-    u64 pc, sp, fp; int nregs; struct { const char* n; u64 v; } r[16];
+    u64 pc, sp, fp; int nregs; struct { const char* n; u64 v; } r[32];
 #ifdef _WIN32
     const CONTEXT* ctx;
 #endif
@@ -629,7 +636,7 @@ static void report(const char* reason, const char* fault, const Machine* mc)
     u64* sp = (u64*)(uintptr_t)mc->sp;
     for (int i = 0, n = 0; i < 4096 && n < 32; i++) {
         u64 v; if (!peek(sp + i, &v, 8)) break;
-        if (is_code(v)) { describe_code(v, d, sizeof d); emit("  %s\n", d); n++; }
+        if (known_code(v)) { describe_code(v, d, sizeof d); emit("  %s\n", d); n++; }
     }
 
     section("game state");

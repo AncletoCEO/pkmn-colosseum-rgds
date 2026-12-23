@@ -44,8 +44,8 @@ Release (nueva)
 ## Risks
 
 - **Rendimiento XD insuficiente (gate no cumplido, pausa):** el build arm64 XD funciona (título 60 fps, campo `POKéMON HQ LAB` y batalla `LOSTEN` renderizando con audio), pero la medición preliminar en la RG DS da batalla ~18–23 fps sostenidos (44–56 ms/frame) y campo ~24–27 fps; el perfil `SMS_GX_STATS=120` muestra el costo en CPU de `sms_gx` (17–23 ms/frame: copies ~6 ms, vertex decode 7–8 ms, batches ~5 ms) más lógica del juego, con GPU wait ~4 ms. Se pausa antes de empaquetar/publicar para decidir optimización adicional (p. ej. `-O3 -mcpu=cortex-a55` en unidades de juego, tuning de sms_gx) vs. límite documentado.
-- **Crash en opening ship scene (`floor 0x182`):** sin `COLO_SKIP_MOVIES`, el new game entró al floor 0x182 y crasheó con SIGSEGV en `libc.so.6+0x9d588` (dirección nula, reporte truncado en registros); con `COLO_SKIP_MOVIES=1` se omitió esa escena y se llegó a campo/batalla con `rc=0`. Pendiente de aislar (escena/entrada script) antes de considerar la release jugable.
-- **Build Linux arm64 de XD:** validado en el spike (decomp pineado `919b713…`, ELF64 AArch64, 81 MB, fixups 170, C++ ctors 23, 1108 pasos ninja); queda pendiente el tuning de rendimiento y resolver el crash anterior.
+- **Crash en opening ship scene (`floor 0x182`) (resuelto):** sin `COLO_SKIP_MOVIES`, el new game entraba al floor 0x182 y crasheaba con SIGSEGV en `libc.so.6+0x9d588`. Diagnosticado con stack completo: `peopleWaitSyncMotion` llama `GSlogWrite("[%s]...", __FUNCTION__, ...)` con el ABI Apple (varargs en stack), pero `colo_GSlogWrite` leía `va_list` AAPCS (`x1=5` → `strlen(5)`). Corregido con `colo_v_GSlogWrite`/`colo_v_OSPanic` + shims `va_shims.s` para imports redefinidos en `link_macos.py`; validado New Game sin `COLO_SKIP_MOVIES` → floor 182 → campo 141 → batalla 549, `rc=0`. Se corrigió también el reporte de crash arm64 (`Machine.r[32]` y fallback `/proc/self/mem`).
+- **Build Linux arm64 de XD:** validado en el spike (decomp pineado `919b713…`, ELF64 AArch64, 81 MB, fixups 170, C++ ctors 23, 1108 pasos ninja); queda pendiente el tuning de rendimiento (no bloquea la build untested).
 - **Decomp y parches pineados:** `patches/series-xd/` tiene 124 parches sobre `919b713…`; no mover el pin sin rebasear y verificar.
 - **Caché compartida entre juegos:** el cache de shaders/pipelines usa un path común; aislar la caché de XD (`XDG_CACHE_HOME` o nombre propio) y validar que no rompe a Colosseum.
 - **ISO XD solo local en `ROM/`:** hay 24.4 GB libres en `/data` del device, pero hay que transferir la ISO de 1.4 GB para probar; no versionarla ni incluirla.
@@ -95,4 +95,11 @@ Release (nueva)
   **Descartado:** Bloquear la publicación hasta corregir el crash y optimizar; publicarlo como versión estable.
   **Justificación:** El usuario probó la build, pidió explícitamente dejarla **untested** por ahora y solicitaron el nombre completo del juego y una captura como Colosseum; el build funciona en título/campo/batalla con `COLO_SKIP_MOVIES=1`, audio y caché de 1291 shaders, con las limitaciones documentadas en README/release notes.
   **Refs:** `port/portmaster/xd/README.md` ; `port/portmaster/xd/screenshot.png` ; `port/docs/BANANAOS-RGDS.md`
+  **Estado:** aprobado
+
+- **memory_key:** colosseum-xd-opening-crash-fix
+  **Elección:** Corregir el crash del opening ship scene en host/linker (`colo_v_GSlogWrite`, `colo_v_OSPanic`, shims Apple→AAPCS en `va_shims.s` para imports redefinidos) y arreglar el reporte de crash arm64 (`Machine.r[32]`, fallback `/proc/self/mem`), manteniendo la performance por debajo de 30 fps como limitación documentada hasta la prueba en device.
+  **Descartado:** Depender de `COLO_SKIP_MOVIES` para jugar, tocar el código del juego o recompilar las 554 unidades de juego con `-O3` (invalidaba la caché IR de 3270 pasos).
+  **Justificación:** El stack completo mostró que el crash era un mismatch de ABI de varargs entre el juego (Apple arm64) y `colo_GSlogWrite` (AAPCS), no un bug del juego; el shim reutiliza el mecanismo existente de `tools/link_macos.py` y corrige también `OSPanic`. La corrida validada llegó de título → opening scene → campo `POKéMON HQ LAB` → batalla `LOSTEN` con `rc=0`. Se publicó como `0.0.3-untested` junto con `colosseum.zip` y un README raíz con ambos juegos, explicación técnica y atribuciones.
+  **Refs:** `port/host/sdk.c` ; `port/tools/link_macos.py` ; `port/host/crash.c` ; `port/portmaster/xd/README.md` ; `aspec/changes/port-pokemon-xd-rgds/tasks.md`
   **Estado:** aprobado

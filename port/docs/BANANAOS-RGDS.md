@@ -130,7 +130,7 @@ gptokeyb), and calls `pm_finish` after the game exits so the Ports shelf returns
 - Package zip installed over the device preserving the user ISO; launch from the Ports shelf
   reached the title with audio, exited `rc=0`, restored `panfrost` and logged `pm_finish`.
 
-## Pokémon XD: Gale of Darkness (second package, 0.0.2-untested)
+## Pokémon XD: Gale of Darkness (second package, untested)
 
 The same port tree builds Pokémon XD: Gale of Darkness (USA, GXXE01) with `COLO_GAME=xd`:
 
@@ -146,22 +146,32 @@ The same port tree builds Pokémon XD: Gale of Darkness (USA, GXXE01) with `COLO
   under `$HOME/.cache/xd-port/sms-port` (1291 known programs); saves live in
   `$HOME/.local/share/colo-port/xd/card-a`.
 - Validated on the RG DS: health warning, boot logo movies (`7d9`/`7da`), title screen
-  (`window00900`), field `POKéMON HQ LAB` (floor 141) and battle `LOSTEN` (floor 549) with
-  `COLO_SKIP_MOVIES=1`; audio output `48000 Hz` converted from `32000 Hz`; clean-cache
+  (`window00900`), New Game entering the opening ship scene (floor `0x182`) **without**
+  `COLO_SKIP_MOVIES`, field `POKéMON HQ LAB` (floor 141), menu floor 549 and battle `LOSTEN`
+  (floor 549, ~26–30 fps); audio output `48000 Hz` converted from `32000 Hz`; clean-cache
   compile `all 1291 known programs made (...) in the background`; `rc=0` and panfrost
   restored. The XD package was installed from `xd.zip` alongside Colosseum with both ISOs
   preserved; metadata shows the full title and a real 640×480 screenshot.
+- Opening ship scene crash fixed: the XD game objects are compiled for the arm64 **Apple**
+  ABI, so variadic arguments are passed entirely on the stack, while host
+  `colo_GSlogWrite`/`OSPanic` read them with AAPCS `va_list`; `peopleWaitSyncMotion`'s
+  `GSlogWrite("[%s]...", __FUNCTION__, ...)` therefore read `x1 = 5` and crashed in
+  `strlen(5)` inside `libc`. Host now exposes `colo_v_GSlogWrite`/`colo_v_OSPanic` and
+  `tools/link_macos.py` maps redefined variadic imports (`colo_GSlogWrite` ← `GSlogWrite`)
+  to `va_shims.s` Apple→AAPCS shims. Crash-report diagnostics were also fixed for arm64:
+  `Machine.r[32]` (was 16, truncating registers) and `/proc/self/mem` fallback when
+  `process_vm_readv` returns `ENOSYS`. The fixed build ran title → opening scene → field
+  floor 141 → battle floor 549 cleanly with `rc=0`.
 - Measurements with the target profile (`COLO_FPS=30`, 1×, 4:3, audio on): title ~60 fps;
   field ~24–27 fps; battle ~18–23 fps sustained (44–56 ms/frame). `SMS_GX_STATS=120` shows
   `sms_gx` CPU time 17–23 ms/frame (copies ~6 ms, vertex decode 7–8 ms, batches ~5 ms) plus
   game logic, with GPU wait ~4 ms. **The 30 fps gate is not met for XD.**
-- Known blocker: starting a new game without `COLO_SKIP_MOVIES` enters the opening ship
-  scene (floor `0x182`) and crashes with SIGSEGV at `libc.so.6+0x9d588` (null address,
-  report truncated in registers). With `COLO_SKIP_MOVIES=1` the scene is skipped and field
-  and battle run with `rc=0`.
-- `xd.zip` is the second PortMaster package (`XD.sh` + `xd/`), shipped in the untested
+- Known limitation: Continue/load in XD was not validated (the test card has no story
+  save); saves live under `$HOME/.local/share/colo-port/xd/card-a` and XD's directory and
+  Colosseum's `card-a` remain separate.
+- `xd.zip` is the second PortMaster package (`XD.sh` + `xd/`), first shipped in the untested
   `0.0.2-untested` release together with `colosseum.zip`; the published `0.0.1-untested`
-  tag remains untouched.
+  tag remains untouched. The local package was rebuilt with the opening crash fix.
 
 ## Known limitations
 

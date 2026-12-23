@@ -114,12 +114,16 @@ void colo_v_OSReport(const char* fmt, va_list ap)
     if (on) colo_log("[OSReport] %s", b);   /* (colo_log keeps it for a crash report) */
     else { colo_ring_add("[OSReport] "); colo_ring_add(b); }
 }
-void OSPanic(const char* file, int line, const char* fmt, ...)
+void colo_v_OSPanic(const char* file, int line, const char* fmt, va_list ap)
 {
     char b[2048];
-    va_list ap; va_start(ap, fmt); vsnprintf(b, sizeof b, fmt, ap); va_end(ap);
+    vsnprintf(b, sizeof b, fmt, ap);
     char m[2300]; snprintf(m, sizeof m, "OSPanic %s:%d: %s", file, line, b);
     colo_crash_message(m);
+}
+void OSPanic(const char* file, int line, const char* fmt, ...)
+{
+    va_list ap; va_start(ap, fmt); colo_v_OSPanic(file, line, fmt, ap); va_end(ap);
 }
 void OSFatal(u32 fg, u32 bg, const char* msg) { (void)fg; (void)bg; colo_fatal("OSFatal: %s", msg); }
 static void vreport(const char* pfx, const char* fmt, va_list ap) { (void)pfx; (void)fmt; (void)ap; }
@@ -311,12 +315,9 @@ u32 OSGetStackPointer(void) { volatile u32 x = 0; return (u32)(uintptr_t)&x; }
 
 /* The game's debug log (GSlogWrite), printed when COLO_GSLOG is set, always kept for a crash report. Game code calls it
  * like any variadic function, which the host's va_list reads (pointers arrive zero-extended). */
-COLO_GAME_VA void colo_GSlogWrite(const char* fmt, ...)
+static void gslog_emit(char* b)
 {
     static int on = -1; if (on < 0) on = getenv("COLO_GSLOG") != NULL;
-    if (!fmt) return;
-    /* always formatted: a crash report lists the last lines even when they are not printed */
-    char b[1024]; COLO_GAME_VA_FORMAT(b, sizeof b, fmt);
     size_t n = strlen(b);
     if (on) colo_log("[game] %s%s", b, n && b[n - 1] == '\n' ? "" : "\n");
     else { colo_ring_add("[game] "); colo_ring_add(b); if (!n || b[n - 1] != '\n') colo_ring_add("\n"); }
@@ -325,6 +326,19 @@ COLO_GAME_VA void colo_GSlogWrite(const char* fmt, ...)
         char h[512]; colo_gsmem_summary(h, sizeof h);
         if (on) colo_log("%s", h); else colo_ring_add(h);
     }
+}
+void colo_v_GSlogWrite(const char* fmt, va_list ap)
+{
+    if (!fmt) return;
+    /* always formatted: a crash report lists the last lines even when they are not printed */
+    char b[1024]; vsnprintf(b, sizeof b, fmt, ap);
+    gslog_emit(b);
+}
+COLO_GAME_VA void colo_GSlogWrite(const char* fmt, ...)
+{
+    if (!fmt) return;
+    char b[1024]; COLO_GAME_VA_FORMAT(b, sizeof b, fmt);
+    gslog_emit(b);
 }
 
 #if COLO_XD

@@ -51,15 +51,22 @@ Measured on the RG DS in this untested build: title/menu ~60 fps; field (`POKéM
 ~24–27 fps; battle (`LOSTEN`) ~18–23 fps sustained. The 30 fps gate is **not** met in this
 build; see `port/docs/BANANAOS-RGDS.md` in the source tree for the profile breakdown.
 
-## Known issues (0.0.2-untested)
+## Fixed in this build
 
-- **New Game opening ship scene crash:** without skipping movies, entering the opening ship
-  scene (floor `0x182`) ends with a SIGSEGV in `libc.so.6` (null access) on the RG DS. The
-  field and battle were validated with `COLO_SKIP_MOVIES=1`, which skips that scene.
+- **New Game opening ship scene crash fixed:** entering the opening ship scene (floor
+  `0x182`) without `COLO_SKIP_MOVIES` used to end with a SIGSEGV in `libc.so.6`. The game
+  objects use the arm64 Apple vararg ABI (variadic arguments on the stack), while
+  `colo_GSlogWrite`/`OSPanic` read them with AAPCS `va_list`; `colo_v_GSlogWrite` +
+  `colo_v_OSPanic` and the `va_shims.s` import shims fix it. Validated on the RG DS:
+  New Game → opening ship scene → field `POKéMON HQ LAB` (floor 141) → battle `LOSTEN`
+  (floor 549), with `rc=0`.
+
+## Known issues (untested build)
+
 - **Performance below the 30 fps target:** battle ~18–23 fps and field ~24–27 fps.
 - **Continue/load in XD** was not validated in this untested build; audio output and the
   separate save directory (`$HOME/.local/share/colo-port/xd/card-a`) were verified.
-- This release is marked **untested/prerelease**; Colosseum's package and saves are not
+- This build is marked **untested/prerelease**; Colosseum's package and saves are not
   modified by installing/using this XD package.
 
 ## Building

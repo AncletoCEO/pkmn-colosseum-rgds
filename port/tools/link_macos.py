@@ -214,13 +214,21 @@ def link(g):
         VFUNC = {'printf': 'vprintf', 'sprintf': 'vsprintf', 'snprintf': 'vsnprintf', 'fprintf': 'vfprintf',
                  'sscanf': 'vsscanf', 'scanf': 'vscanf', 'fscanf': 'vfscanf', 'asprintf': 'vasprintf', 'dprintf': 'vdprintf',
                  'syslog': 'vsyslog'}
-        VFUNC.update({n: 'colo_v_' + n for n in hd if 'colo_v_' + n in hd})   # a host variadic's own v-function
+        VFUNC.update({n[7:]: n for n in hd if n.startswith('colo_v_')})   # a host variadic's own v-function
+        # imports renamed by link.py (--redefine-syms): the IR declaration keeps the game's name
+        orig_of = {}
+        for path in (g.get('redef'), L + '/redefine_fight.txt'):
+            if path and os.path.exists(path):
+                for line in open(path):
+                    p = line.split()
+                    if len(p) == 2: orig_of[p[1]] = p[0]
         shims, unshimmed = [], []
         for n in imports:
-            if n not in variadic: continue
-            v = VFUNC.get(n)
+            vn = n if n in variadic else orig_of.get(n)
+            if vn not in variadic: continue
+            v = VFUNC.get(vn) or VFUNC.get(n)
             if not v: unshimmed.append(n); continue
-            gp = sum(1 for t in variadic[n] if t not in ('float', 'double'))
+            gp = sum(1 for t in variadic[vn] if t not in ('float', 'double'))
             if gp > 7: unshimmed.append(n); continue
             shims += ['.p2align 2', '.globl colo_va_%s' % n, '.type colo_va_%s,@function' % n, 'colo_va_%s:' % n,
                       '  stp x29, x30, [sp, #-48]!', '  mov x29, sp',
