@@ -6,21 +6,30 @@ from their decompilations, run on the device's EasyPSP Mali Vulkan runtime with 
 DRM/KMS scanout swapchain on the upper 640×480 panel, and are distributed as separate
 PortMaster packages so they can be installed side by side without sharing saves or caches.
 
-No game data is included in this repository or in the packages. You must supply your own
-legally owned ISO images.
+No game data is included in this repository or in the packages — including extracted
+language packs. You must supply your own legally owned ISO images (and any optional
+user-generated language packs must be made from your own legally owned European disc).
 
 ## Packages
 
 | Game | Release asset | Launcher | ISO path on device | Status |
 | --- | --- | --- | --- | --- |
-| Pokémon Colosseum (USA, GC6E01) | `colosseum.zip` | `Colosseum.sh` + `colosseum/` | `colosseum/gamedata/GC6E01.iso` | Validated on RG DS: field/battle 30.3 fps; New Game new-save crash fixed in 0.0.4 |
-| Pokémon XD: Gale of Darkness (USA, GXXE01) | `xd.zip` | `XD.sh` + `xd/` | `xd/gamedata/GXXE01.iso` | Untested/prerelease: playable, performance below 30 fps |
+| Pokémon Colosseum (USA, GC6E01) | `colosseum.zip` | `Colosseum.sh` + `colosseum/` | `colosseum/gamedata/GC6E01.iso` | Validated on RG DS: title/New Game/field/battle 30.3 fps, save/Continue, audio, `rc=0`; launcher reports unsupported EUR IDs |
+| Pokémon XD: Gale of Darkness (USA, GXXE01) | `xd.zip` | `XD.sh` + `xd/` | `xd/gamedata/GXXE01.iso` | Untested/prerelease: playable title/opening/field/battle, Continue load validated; performance below 30 fps in heavy scenes; launcher reports unsupported EUR IDs |
 
-Current release: **`0.0.4-untested`** — includes both `colosseum.zip` and `xd.zip` (plus
-`.sha256` files). `0.0.3-untested` fixed the XD opening ship scene crash; `0.0.4-untested`
-fixes the Colosseum New Game on a new save slot crash described below. `0.0.2-untested` was
-the first XD release and `0.0.1-untested` the first Colosseum release; all older tags remain
-untouched.
+Current release: **`0.0.5-untested`** — fifth experimental release, published at
+[`0.0.5-untested`](https://github.com/AncletoCEO/pkmn-colosseum-rgds/releases/tag/0.0.5-untested).
+It contains both `colosseum.zip` and `xd.zip` plus their `.sha256` files. `0.0.5-untested`
+adds explicit unsupported-region reporting for European/PAL disc IDs in the launchers and
+the USA/EUR validation documentation; the game binaries are unchanged from `0.0.4-untested`.
+Release history: `0.0.4-untested` fixed the Colosseum New Game on a new save slot crash;
+`0.0.3-untested` fixed the XD opening ship scene crash; `0.0.2-untested` was the first XD
+release and `0.0.1-untested` the first Colosseum release. All older tags remain untouched.
+
+`0.0.5-untested` assets:
+
+- `colosseum.zip` — 29,978,077 B — SHA-256 `89b0f2346d34a52cc8f3aefbcbc2b381de5ce7f3e1bf54c53ed2b6afcd2e4462`
+- `xd.zip` — 30,570,168 B — SHA-256 `6571e422e8c6202ac0aa98d8ad7b685ed5921abe4c13c16063672d86feddb6df`
 
 ## Requirements and installation
 
@@ -52,11 +61,60 @@ releases.
 | Pokémon XD: Gale of Darkness | Europe (En,Fr,De,Es,It) | `GXXP01` | Unsupported; rejected at the disc-ID check before boot |
 
 When the expected USA ISO is absent and the launchers find a known European ID in
-`gamedata/`, they print a clear “unsupported European/PAL disc image” message and exit
-non-zero instead of the generic missing-ISO error; they never rename, modify, or bypass
-an ISO. Japan is out of scope for this validation. European languages on the **USA**
-disc are a separate feature (`COLO_LANGUAGE` language packs made from the European discs);
-they are not European-ROM support.
+`gamedata/`, they print a clear “unsupported European/PAL disc image” message naming the
+required USA disc ID and exit non-zero instead of the generic missing-ISO error; they never
+rename, modify, or bypass an ISO. If the USA ISO is present, the launcher runs the existing
+USA path even if a European image is also present. Japan is out of scope for this validation.
+
+### Validation results in `0.0.5-untested`
+
+- **USA baseline revalidated on the RG DS:** Colosseum passed fresh title/movies → New Game
+  → `OUTSKIRT STAND` (floor 1), `PYRITE TOWN` (floor 15) + `PYRITE COLOSSEUM` (floor 35,
+  `SNAGEM HEAD LEINE`) at 30.3 fps, save/reload + Continue at 30.3 fps, 48000 Hz audio,
+  `rc=0`, and panfrost restoration. XD passed title and opening ship (`0x182`) without
+  `COLO_SKIP_MOVIES`; with `COLO_SKIP_MOVIES=1`, title → New Game → `POKéMON HQ LAB`
+  (floor 141) → battle `LOSTEN` (floor 549) at 30.3–30.4 fps in this validation route.
+  Continue loaded a copied slot 1/auto-save (`saves: slot 1 loaded`, `card: played on from
+  the auto save`, `rc=0`), with 48000 Hz audio and panfrost restored.
+- **European/PAL validation:** against the current USA binaries, `GC6P01` (Colosseum) and
+  `GXXP01` (XD) are rejected by `host/dvd.c` with `disc: ... is not GC6E01 (GC6P01)` /
+  `is not GXXE01 (GXXP01)`, `rc=1`, and no boot. The RG DS launch tests used byte-exact
+  header-preserving copies of the user-owned EUR ISOs for the disc-ID gate; the full
+  images cannot proceed past that gate in the USA build.
+- **All PAL languages share the same gate:** the European discs expose English, French,
+  German, Spanish and Italian content, but the region/ID check happens before language
+  selection, so no PAL language can boot in the current USA build.
+- **Why it is not a launcher-only problem:** Colosseum USA vs EUR differ in FST/DOL layout
+  (1875 vs 2009 files; DOL text section 0 size `0x2633a0` vs `0x267f80`), and XD differs
+  too (2565 vs 2636 files; `0x2e6f80` vs `0x2e8ee0`), with localized files present. The
+  decompilations/build tools have no `GC6P01`/`GXXP01` PAL configuration, and bypassing
+  the ID check would still hit the USA address/REL layout. Supporting European ROMs needs
+  a separate PAL build/decompilation effort.
+
+## Language packs (not included; user-generated)
+
+The RG DS repository and packages **do not contain language packs** and must not include
+them: a pack contains game text, fonts, menu sprites, and archive members extracted from
+the European disc (`GC6P01`/`GXXP01`), so it is copyrighted game data under the same rule as
+an ISO. Do not commit packs to this repository or add them to `colosseum.zip`/`xd.zip`.
+
+The host/PC port supports language packs on the **USA** disc through `host/language.c`
+(`COLO_LANGUAGE=<code>` or a pack folder; see
+[`port/docs/PC-PORT.md`](port/docs/PC-PORT.md)). For Colosseum, packs for French, German,
+Spanish, and Italian are generated from the user's own European `GC6P01` disc with
+`tools/languages/make_language_packs.py` from
+[`chasem-dev/pokemon-colosseum-extras`](https://github.com/chasem-dev/pokemon-colosseum-extras);
+no official XD packs exist yet (they would need `GXXP01` and the extras tool's template
+workflow). Pack files include `text.txt`, `font.bin`, `sprites.txt` and `files/` members
+depending on the game/tool; follow the extras README for the current format.
+
+Language packs are a **separate localization feature**, not European-ROM support: they
+run on top of the USA ISO, while a European ROM (`GC6P01`/`GXXP01`) is rejected by the USA
+build as described above. The RG DS launchers do not ship or manage packs; if you use
+user-generated packs locally, keep them in the local device data/`mods/languages/<code>`
+location expected by `host/language.c` and set `COLO_LANGUAGE` when launching. Only tooling,
+documentation and source references belong in the repository — never generated packs or
+extracted game assets.
 
 ## What was built (technical overview)
 
@@ -110,6 +168,13 @@ RG DS's BananaOS, Mali-G52 and 640×480 DRM/KMS display:
   New Game on an empty card, Continue/save/reload and the 30 fps field/battle flow without
   crashes.
 
+- **Regional validation (`0.0.5-untested`):** `Colosseum.sh`/`XD.sh` inspect candidate
+  `.iso`/`.gcm` headers only when the expected USA ISO is missing; known European IDs
+  (`GC6P01`/`GXXP01`) produce a clear unsupported-region message and `rc=1`, while the USA
+  path is unchanged and no ISO is renamed or bypassed. The USA/EUR compatibility matrix
+  and validation evidence are in this README and `port/docs/BANANAOS-RGDS.md`; game
+  binaries are unchanged from `0.0.4-untested`.
+
 The exact build/debug notes are in [`port/docs/BANANAOS-RGDS.md`](port/docs/BANANAOS-RGDS.md),
 [`port/docs/PC-PORT.md`](port/docs/PC-PORT.md) and
 [`port/docs/DEVELOPMENT.md`](port/docs/DEVELOPMENT.md). The packaging script is
@@ -126,7 +191,11 @@ The exact build/debug notes are in [`port/docs/BANANAOS-RGDS.md`](port/docs/BANA
 - **XD is marked untested/prerelease**; Colosseum is the validated 30 fps package.
 - **European/PAL ROMs are not supported:** `GC6P01`/`GXXP01` discs are rejected at the
   disc-ID check; see [Regional ROM validation](#regional-rom-validation-usa-and-europe).
-  `COLO_LANGUAGE` packs for European languages on the USA disc are a separate feature.
+  Supporting them would require a separate PAL decompilation/build.
+- **Language packs are not included:** packs contain extracted game text/fonts/sprites/
+  archive members and must be generated by the user from their own European disc; see
+  [Language packs](#language-packs-not-included-user-generated). `COLO_LANGUAGE` packs
+  on the USA disc are a separate feature, not European-ROM support.
 - The second display stays off; output is 640×480 on the upper panel.
 - Requires BananaOS's EasyPSP Mali runtime; there is no GLES fallback. The packages are
   self-distributed in PortMaster format and are not submitted to the official PortMaster
@@ -194,6 +263,8 @@ Each component keeps its own licence; the copies in the tree are authoritative:
 ### Game copyrights
 
 Pokémon Colosseum and Pokémon XD: Gale of Darkness, their names, data and any extracted
-assets are © Nintendo / Creatures / GAME FREAK / The Pokémon Company. This project is not
-affiliated with or endorsed by Nintendo, Creatures, GAME FREAK or The Pokémon Company. No
-game code or data is included; you must provide your own legally owned disc images.
+assets (including language-pack text, fonts, sprites and archive members) are © Nintendo /
+Creatures / GAME FREAK / The Pokémon Company. This project is not affiliated with or
+endorsed by Nintendo, Creatures, GAME FREAK or The Pokémon Company. No game code or data
+is included; you must provide your own legally owned disc images and any generated
+language packs must be kept local, not committed or packaged.
