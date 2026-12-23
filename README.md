@@ -13,13 +13,14 @@ legally owned ISO images.
 
 | Game | Release asset | Launcher | ISO path on device | Status |
 | --- | --- | --- | --- | --- |
-| Pokémon Colosseum (USA, GC6E01) | `colosseum.zip` | `Colosseum.sh` + `colosseum/` | `colosseum/gamedata/GC6E01.iso` | Validated on RG DS: field ~30.1–30.2 fps, battle ~30.3 fps |
+| Pokémon Colosseum (USA, GC6E01) | `colosseum.zip` | `Colosseum.sh` + `colosseum/` | `colosseum/gamedata/GC6E01.iso` | Validated on RG DS: field/battle 30.3 fps; New Game new-save crash fixed in 0.0.4 |
 | Pokémon XD: Gale of Darkness (USA, GXXE01) | `xd.zip` | `XD.sh` + `xd/` | `xd/gamedata/GXXE01.iso` | Untested/prerelease: playable, performance below 30 fps |
 
-Current release: **`0.0.3-untested`** — includes both `colosseum.zip` and `xd.zip` (plus
-`.sha256` files). `0.0.2-untested` was the first XD release; `0.0.3-untested` fixes the
-XD opening ship scene crash described below. The earlier `0.0.1-untested` Colosseum release
-remains untouched.
+Current release: **`0.0.4-untested`** — includes both `colosseum.zip` and `xd.zip` (plus
+`.sha256` files). `0.0.3-untested` fixed the XD opening ship scene crash; `0.0.4-untested`
+fixes the Colosseum New Game on a new save slot crash described below. `0.0.2-untested` was
+the first XD release and `0.0.1-untested` the first Colosseum release; all older tags remain
+untouched.
 
 ## Requirements and installation
 
@@ -80,7 +81,12 @@ RG DS's BananaOS, Mali-G52 and 640×480 DRM/KMS display:
   (floor 549), `rc=0`.
 - **Colosseum specifics:** built from `pkmn-colosseum` at the pinned base commit, with the
   RG DS patch series (`port/patches/series/`) including `272-fps-120.patch`; sustained
-  ~30 fps in field and battle on the device.
+  30.3 fps in field (`PYRITE TOWN`) and battle (`PYRITE COLOSSEUM`) on the device.
+  In `0.0.4-untested`, the binary was rebuilt with the same shared vararg shims and arm64
+  crash-report fixes: New Game on a new save slot used to SIGSEGV in `libc` (`strlen(0x53)`)
+  after the save-slot picker; the rebuilt binary completes New Game → `OUTSKIRT STAND`,
+  New Game on an empty card, Continue/save/reload and the 30 fps field/battle flow without
+  crashes.
 
 The exact build/debug notes are in [`port/docs/BANANAOS-RGDS.md`](port/docs/BANANAOS-RGDS.md),
 [`port/docs/PC-PORT.md`](port/docs/PC-PORT.md) and

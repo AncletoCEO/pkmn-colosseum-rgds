@@ -129,6 +129,15 @@ gptokeyb), and calls `pm_finish` after the game exits so the Ports shelf returns
   and battle transitions.
 - Package zip installed over the device preserving the user ISO; launch from the Ports shelf
   reached the title with audio, exited `rc=0`, restored `panfrost` and logged `pm_finish`.
+- **0.0.4-untested fix — New Game on a new save slot:** after the save-slot picker chose a
+  new slot (`saves: the new game goes on slot 2`), Colosseum crashed with `SIGSEGV` at
+  `libc.so.6+0x9d588` (`strlen(0x53)`), the same Apple vararg ABI mismatch that XD had. The
+  Colosseum binary was rebuilt with the shared shims (`colo_v_GSlogWrite`,
+  `colo_va_colo_GSlogWrite`) and arm64 crash-report fixes; no game code changed. Validated
+  on the RG DS: New Game with slot 2 new + slot 1 saved (with `COLO_SAVES_PICK=0` and with
+  pad input), New Game on an empty card, Continue/auto-save and save/reload in temporary
+  save copies, and field/battle at **30.3 fps** each (`PYRITE TOWN` floor 15 and
+  `PYRITE COLOSSEUM` floor 35), audio 48000 Hz, `rc=0`, panfrost restored.
 
 ## Pokémon XD: Gale of Darkness (second package, untested)
 
@@ -170,8 +179,9 @@ The same port tree builds Pokémon XD: Gale of Darkness (USA, GXXE01) with `COLO
   save); saves live under `$HOME/.local/share/colo-port/xd/card-a` and XD's directory and
   Colosseum's `card-a` remain separate.
 - `xd.zip` is the second PortMaster package (`XD.sh` + `xd/`), first shipped in the untested
-  `0.0.2-untested` release together with `colosseum.zip`; the published `0.0.1-untested`
-  tag remains untouched. The local package was rebuilt with the opening crash fix.
+  `0.0.2-untested` release together with `colosseum.zip`; `0.0.3-untested` carried the XD
+  opening crash fix and `0.0.4-untested` the Colosseum new-save crash fix. The published
+  `0.0.1-untested`, `0.0.2-untested` and `0.0.3-untested` tags remain untouched.
 
 ## Known limitations
 

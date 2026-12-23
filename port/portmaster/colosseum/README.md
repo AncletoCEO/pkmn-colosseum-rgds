@@ -5,6 +5,16 @@ BananaOS, using the device's **EasyPSP Mali Vulkan** runtime with a DRM/KMS own 
 (640×480 on the upper panel). The port is based on the OrreDROID/Orre Launcher native port
 and the pkmn-colosseum decompilation.
 
+## Fixed in this build (0.0.4-untested)
+
+- **New Game on a new save slot crash fixed:** choosing New Game → the new-save row (for
+  example with slot 1 already saved) used to close the game with a SIGSEGV in `libc`
+  (`strlen(0x53)`) right after the save-slot picker. The game code is unchanged; the binary
+  was rebuilt with the shared Apple-arm64 vararg shims (`colo_v_GSlogWrite` /
+  `colo_va_colo_GSlogWrite`) and the arm64 crash-report fixes. Validated on the RG DS:
+  New Game → new slot (with pad input and with `COLO_SAVES_PICK`), New Game on an empty
+  card, Continue + save/reload, and field/battle at 30.3 fps, with audio and `rc=0`.
+
 ## Requirements
 
 - Anbernic RG DS running BananaOS (RK3568, 4× Cortex-A55, Mali-G52 2EE, 3 GB RAM).
@@ -40,8 +50,9 @@ needed. GameCube controls follow the game's normal mapping on the handheld pad.
 
 Target profile (fixed by the launcher and validated on the RG DS): 30 fps, internal
 resolution 1×, 4:3, 640×480 upper panel, HD models/text/extra textures off, FXAA/MSAA/aniso
-off, audio enabled. Measured sustained rates on the final build: field **30.1–30.2 fps**,
-battle **30.3 fps**; boot/title exceed 30. The DRM page flip is queued and presented one
+off, audio enabled. Measured sustained rates on the final build: field **30.1–30.3 fps**,
+battle **30.3 fps** (revalidated at 30.3 fps field and battle in 0.0.4-untested); boot/title
+exceed 30. The DRM page flip is queued and presented one
 frame later so the GPU wait overlaps the next frame; `sms_gx` and the host are built with
 `-O3 -mcpu=cortex-a55`.
 
