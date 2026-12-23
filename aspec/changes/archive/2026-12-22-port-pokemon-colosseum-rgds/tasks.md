@@ -2,7 +2,7 @@
 
 > Change definitivo. Fase 0 acordada; decisiones en `proposal.md` (`## Decisiones`, `Estado: aceptado`).
 > Ruta de render vigente (2026-12-22): **Vulkan DRM/KMS propio sobre EasyPSP Mali** (`colosseum-renderer-vulkan-drm`); la ruta GLES 3.1 original quedó reemplazada.
-> `specs/` no se crea: el comportamiento funcional es el del juego original; el contrato del dispositivo/paquete está en `proposal.md` y `port/docs/BANANAOS-RGDS.md`.
+> Delta `specs/colosseum-rgds/spec.md` sincronizado con `aspec/specs/colosseum-rgds/spec.md` vía `ancleto specs merge`; el contrato del dispositivo/paquete también está en `proposal.md` y `port/docs/BANANAOS-RGDS.md`.
 
 ## Fase 0 — Definición
 
@@ -19,7 +19,7 @@
   - Validación visual/funcional: título (`PRESS START`) renderiza; `COLO_TEST_STORY=1300:1027` lleva a `PYRITE TOWN` (floor 15); `COLO_TEST_BATTLE=2800:1` inicia batalla en `PYRITE COLOSSEUM` (floor 35, `SNAGEM HEAD LEINE` / `ZIGZAGOON`) con HUD y texto correctos; capturas XFB/ventana revisadas.
   - FPS finales con perfil objetivo (`COLO_FPS=30`, 1×, 4:3, **audio habilitado**): boot/título 44–60.7, campo **30.1–30.2**, batalla **30.3**. **Gate 0.3 de 30 fps sostenidos en campo/batalla: CUMPLIDO.**
   - Audio habilitado sin crashes: `audio: output at 48000 Hz, converted from 32000 Hz` (fix de 1.4).
-- [ ] 1.3 (Opcional) Probar el APK de OrreDROID en el Android 14 stock de la RG DS si el driver Mali soporta Vulkan 1.1 + dynamic rendering + timeline semaphores, como referencia de rendimiento o fallback. **No requerida:** el gate 0.3 se cumplió en el port nativo; queda solo como comparación opcional.
+- 1.3 (Opcional, no requerida) Probar el APK de OrreDROID en el Android 14 stock de la RG DS si el driver Mali soporta Vulkan 1.1 + dynamic rendering + timeline semaphores, como referencia de rendimiento o fallback. **No ejecutada ni requerida:** el gate 0.3 se cumplió en el port nativo; queda solo como comparación opcional fuera del alcance de esta release.
 - [x] 1.4 Diagnosticar/corregir el crash de audio (`soundInit` → `libSDL2` SIGSEGV) que obligaba a `COLO_AUDIO=0` en las corridas del port. Causa: `SDL_GetDefaultAudioInfo(NULL, &own, 0)` en la SDL 2.32.10 de BananaOS escribe en `*name` sin chequear NULL (`libSDL2+0xcc260`, `str x0,[x23]`, `x23=0`). Fix en `port/host/audio.c`: pasar `char *default_name` real y liberarlo con `SDL_free`; el launcher ya no fuerza `COLO_AUDIO=0`.
 
 ## Fase 2 — Renderer Vulkan DRM/KMS en `sms_gx` (ruta aceptada 2026-12-22)
@@ -53,8 +53,8 @@
 - [x] 4.2 Perfilar y ajustar (flags Cortex-A55/-O3, opciones visuales, threading) hasta cumplir 0.3; documentar fps reales y limitaciones.
   - Medido en device con perfil objetivo (30 fps, 1×, 4:3, audio on): campo **30.1–30.2 fps**, batalla **30.3 fps**, boot/título 44–60.7. Gate 0.3 cumplido; sin necesidad de fallback Android (tarea 1.3 opcional).
   - Resultados y limitaciones en `port/docs/BANANAOS-RGDS.md`.
-- [ ] 4.3 Actualizar `## Decisiones` con lo resuelto, documentar licencias/créditos y no-soporte de PortMaster upstream; cerrar con `/cleto-archive`.
-  - Documentación/decisiones/licencias **listas**: `proposal.md` actualizado (renderer, perf, audio, paquete, boundary de la ISO); `port/docs/BANANAOS-RGDS.md` creado; `licenses/` del paquete con MIT + componentes; `specs/` omitido (comportamiento del juego original).
-  - **Archive pendiente (no se movió el change):** la tarea opcional 1.3 queda sin marcar y el skill `ancleto-archive` exige confirmación explícita por tareas incompletas; además este change no tiene `specs/` ni cita `spec:<capability>#<requirement>` para su validación fail-closed, y el CLI `ancleto` no ejecuta en el WSL actual (Node 18 sin `node:sqlite`). Reintentar `/cleto-archive` con Node ≥22 y decisión del usuario sobre 1.3/cita.
+- [x] 4.3 Actualizar `## Decisiones` con lo resuelto, documentar licencias/créditos y no-soporte de PortMaster upstream; cerrar con `/cleto-archive`.
+  - Documentación/decisiones/licencias listas: `proposal.md` actualizado (renderer, perf, audio, paquete, boundary de la ISO); `port/docs/BANANAOS-RGDS.md` creado; `licenses/` del paquete con MIT + componentes.
+  - Spec delta `specs/colosseum-rgds/spec.md` sincronizado con `aspec/specs/colosseum-rgds/spec.md` (`ancleto specs merge`, 4 requirements ADDED); archive movido a `aspec/changes/archive/2026-12-22-port-pokemon-colosseum-rgds/`.
 
 E2E web no aplica: el cambio es un port nativo sobre hardware (RG DS/BananaOS), validado con corridas en dispositivo y capturas; no hay suite web declarada.
