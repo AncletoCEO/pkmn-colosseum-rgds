@@ -1,0 +1,41 @@
+{
+    "version": 4,
+    "name": "colosseum.zip",
+    "items": [
+        "Colosseum.sh",
+        "colosseum/"
+    ],
+    "items_opt": null,
+    "attr": {
+        "title": "Pokémon Colosseum",
+        "porter": [
+            "ancleto"
+        ],
+        "desc": "Native aarch64 port of Pokémon Colosseum (USA, GC6E01) for BananaOS on the Anbernic RG DS (RK3568, Mali-G52), using EasyPSP Mali Vulkan with a DRM/KMS swapchain. Bring your own disc image.",
+        "desc_md": null,
+        "inst": "1. Copy your own Pokémon Colosseum (USA, GC6E01) ISO to colosseum/gamedata/GC6E01.iso (do not rename it).\n2. BananaOS must provide the EasyPSP Mali Vulkan runtime in /data/banana/easypsp (the port switches panfrost to mali_kbase and restores it on exit).\n3. Start from the Ports shelf. Saves and settings live in $HOME/.local/share/colo-port.",
+        "inst_md": null,
+        "genres": [
+            "role-playing"
+        ],
+        "image": {
+            "screenshot": "screenshot.png",
+            "covers": [],
+            "thumbnail": null,
+            "video": null
+        },
+        "rtr": false,
+        "exp": false,
+        "runtime": [],
+        "store": [],
+        "availability": "free",
+        "reqs": [
+            "BananaOS with EasyPSP Mali runtime",
+            "Player-owned GC6E01 ISO"
+        ],
+        "arch": [
+            "aarch64"
+        ],
+        "min_glibc": ""
+    }
+}

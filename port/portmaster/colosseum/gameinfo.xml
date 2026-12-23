@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./Colosseum.sh</path>
+    <name>Pokémon Colosseum</name>
+    <desc>Native aarch64 port of Pokémon Colosseum (USA, GC6E01) for BananaOS on the Anbernic RG DS.</desc>
+    <image>./colosseum/screenshot.png</image>
+    <releasedate>20031121T000000</releasedate>
+    <developer>Genius Sonority</developer>
+    <publisher>Nintendo</publisher>
+    <genre>Role-Playing</genre>
+    <players>1</players>
+  </game>
+</gameList>

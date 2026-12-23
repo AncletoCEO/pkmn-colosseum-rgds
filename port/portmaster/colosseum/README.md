@@ -1,0 +1,61 @@
+# Pokémon Colosseum — native port for BananaOS (Anbernic RG DS)
+
+This package runs the native aarch64 rebuild of **Pokémon Colosseum (USA, GC6E01)** on
+BananaOS, using the device's **EasyPSP Mali Vulkan** runtime with a DRM/KMS own swapchain
+(640×480 on the upper panel). The port is based on the OrreDROID/Orre Launcher native port
+and the pkmn-colosseum decompilation.
+
+## Requirements
+
+- Anbernic RG DS running BananaOS (RK3568, 4× Cortex-A55, Mali-G52 2EE, 3 GB RAM).
+- EasyPSP Mali runtime installed at `/data/banana/easypsp` (provides `mali_kbase.ko`,
+  `libMaliVulkan.so.1`, `libvulkan.so.1`, `mali.json`). Without EasyPSP Vulkan, the DRM/KMS
+  output cannot start; the launcher logs a clear error instead of booting a black screen.
+- Your own **Pokémon Colosseum (USA, GC6E01)** ISO placed at
+  `colosseum/gamedata/GC6E01.iso`. No game data is included in this package.
+- Audio uses the device's ALSA output; no external SDL or GPU drivers are bundled.
+
+## Install (manual / zip)
+
+1. Copy this package (`Colosseum.sh` and the `colosseum/` folder) into
+   `/data/roms/ports/` (PortMaster installs `colosseum.zip` the same way).
+2. Put your ISO at `/data/roms/ports/colosseum/gamedata/GC6E01.iso`.
+3. Launch **Pokémon Colosseum** from the Ports shelf. The game switches panfrost to
+   `mali_kbase`, sets the GPU to 800 MHz and the CPU to `performance`, and restores the
+   original governors and panfrost when it exits.
+
+## Controls
+
+The port reads the RG DS `retrogame_joypad` natively through SDL; the PortMaster
+`control.txt` / `mod_BananaOS.txt` helpers provide the controller mapping. gptokeyb is not
+needed. GameCube controls follow the game's normal mapping on the handheld pad.
+
+## Saves and logs
+
+- Saves, settings and auto saves: `$HOME/.local/share/colo-port` (`/data/home/.local/share/colo-port`).
+- Shader cache: `$HOME/.cache/sms-port`.
+- Run log: `/data/home/colo-run.log`.
+
+## Performance profile
+
+Target profile (fixed by the launcher and validated on the RG DS): 30 fps, internal
+resolution 1×, 4:3, 640×480 upper panel, HD models/text/extra textures off, FXAA/MSAA/aniso
+off, audio enabled. Measured sustained rates on the final build: field **30.1–30.2 fps**,
+battle **30.3 fps**; boot/title exceed 30. The DRM page flip is queued and presented one
+frame later so the GPU wait overlaps the next frame; `sms_gx` and the host are built with
+`-O3 -mcpu=cortex-a55`.
+
+## Building
+
+The binary is built from `port/` with the Linux arm64 cross toolchain; see
+`port/docs/BANANAOS-RGDS.md` in the source tree for the exact environment, patches
+(`272-fps-120.patch`), and the audio/DRM fixes. The packaging script
+`port/portmaster/build_zip.sh` copies the compiled `port/build/colosseum` into
+`colosseum/colosseum.aarch64` and creates `colosseum.zip`.
+
+## Licences and credits
+
+See `licenses/` in this folder. The port is MIT-licensed and includes third-party components
+listed in `licenses/THIRD-PARTY.md`; the EasyPSP Mali runtime and the game image are not
+redistributed here. Pokémon Colosseum is © Nintendo / Creatures / GAME FREAK; this port is
+not affiliated with or endorsed by them.
