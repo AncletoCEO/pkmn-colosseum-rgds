@@ -130,6 +130,39 @@ gptokeyb), and calls `pm_finish` after the game exits so the Ports shelf returns
 - Package zip installed over the device preserving the user ISO; launch from the Ports shelf
   reached the title with audio, exited `rc=0`, restored `panfrost` and logged `pm_finish`.
 
+## Pokémon XD: Gale of Darkness (second package, 0.0.2-untested)
+
+The same port tree builds Pokémon XD: Gale of Darkness (USA, GXXE01) with `COLO_GAME=xd`:
+
+- Decomp: `chasem-dev/Pokemon-XD-Decomp` at the pinned commit
+  `919b71308ac76bf788b5ad8b67c8f7830793eaf1` (no game files needed), configured with its
+  `configure.py`; 550 game units / 554 game objects, 1108 ninja steps.
+- Linux arm64 build with the same toolchain/host tuning (`-O3 -mcpu=cortex-a55` for
+  `sms_gx`/host; game units keep the matching `-O2` backend): `build/xd`, ELF64 AArch64,
+  81 MB, `fixups: 170`, 23 C++ static constructors; PAC instructions only in host/crt as in
+  the working Colosseum binary.
+- Runtime uses the same EasyPSP Mali Vulkan + DRM/KMS swapchain, deferred page flip,
+  pipelined present, clip-distance fallback and SDL audio fix. XD shader cache is isolated
+  under `$HOME/.cache/xd-port/sms-port` (1291 known programs); saves live in
+  `$HOME/.local/share/colo-port/xd/card-a`.
+- Validated on the RG DS: health warning, boot logo movies (`7d9`/`7da`), title screen
+  (`window00900`), field `POKéMON HQ LAB` (floor 141) and battle `LOSTEN` (floor 549) with
+  `COLO_SKIP_MOVIES=1`; audio output `48000 Hz` converted from `32000 Hz`; clean-cache
+  compile `all 1291 known programs made (...) in the background`; `rc=0` and panfrost
+  restored. The XD package was installed from `xd.zip` alongside Colosseum with both ISOs
+  preserved; metadata shows the full title and a real 640×480 screenshot.
+- Measurements with the target profile (`COLO_FPS=30`, 1×, 4:3, audio on): title ~60 fps;
+  field ~24–27 fps; battle ~18–23 fps sustained (44–56 ms/frame). `SMS_GX_STATS=120` shows
+  `sms_gx` CPU time 17–23 ms/frame (copies ~6 ms, vertex decode 7–8 ms, batches ~5 ms) plus
+  game logic, with GPU wait ~4 ms. **The 30 fps gate is not met for XD.**
+- Known blocker: starting a new game without `COLO_SKIP_MOVIES` enters the opening ship
+  scene (floor `0x182`) and crashes with SIGSEGV at `libc.so.6+0x9d588` (null address,
+  report truncated in registers). With `COLO_SKIP_MOVIES=1` the scene is skipped and field
+  and battle run with `rc=0`.
+- `xd.zip` is the second PortMaster package (`XD.sh` + `xd/`), shipped in the untested
+  `0.0.2-untested` release together with `colosseum.zip`; the published `0.0.1-untested`
+  tag remains untouched.
+
 ## Known limitations
 
 - Requires BananaOS's EasyPSP Mali runtime; no GLES 3.1 fallback is implemented. If the
