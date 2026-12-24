@@ -28,6 +28,35 @@ European/PAL message and exits non-zero; it never renames or modifies the ISO. E
 languages on the USA disc are a separate `COLO_LANGUAGE` language-pack feature (no
 official XD packs yet), not European-ROM support.
 
+## Game Boy Advance link (RG DS)
+
+The launcher automatically detects user-supplied GBA files in
+`/data/roms/ports/xd/gamedata/gba/` (none are bundled or committed):
+
+- `gba2.sav` — Gen 3 save (Ruby/Sapphire/Emerald/FireRed/LeafGreen): virtual save-only GBA
+  on controller socket 2 (no Game Pak, BIOS, or GBA picture; controller 1 drives the GBA
+  side in trades).
+- `gba2.gba` — Game Pak dump for mGBA (takes precedence over save-only); uses `gba2.sav`
+  and optional `gba_bios.bin` (otherwise mGBA's built-in BIOS).
+- `Back` (`PAD_BACK`) switches game/GBA focus; hold ~1 second to power the GBA on/off.
+  A/B/Start/L/R/D-pad or stick and Z/X/Y Select work the GBA. `COLO_GBA_VOLUME` sets mGBA
+  volume; `COLO_DEBUG_GBA=1` logs the link.
+- `COLO_GBA_SCREEN=bottom` opts into showing the mGBA picture on the lower 640×480 panel
+  (`DSI-1`) while the game remains on the upper panel; without it, or if unavailable, the
+  upper-screen GBA overlay is used. Virtual save-only mode never starts the lower output.
+- Saves are backed up before first GBA power-on under
+  `$XDG_DATA_HOME/colo-port/gba-backups/` (max 20 per save); explicit `COLO_GBA2*`/`COLO_GBA_BIOS`
+  overrides are preserved. `COLO_GBA_TRADE_ANYTIME=0` restores the original story gating
+  for the Trade Center (default trades anytime). XD's GBA trade program expects the
+  Game Pak version, Hall of Fame/game-clear flags, and (for FRLG) Network Machine flags
+  that `host/gba_virtual.c` derives from the supplied save.
+- No physical Game Boy Advance hardware backend is provided.
+
+RG DS validation status in this change: launcher auto-detection and virtual save mode were
+confirmed, the XD save loads to `POKéMON HQ LAB`, and the XD test trade opened its trade
+screen; completing the XD GBA trade, Battle Mode link, and mGBA/lower-screen XD flows are
+still pending (see `port/docs/BANANAOS-RGDS.md`).
+
 ## Install (manual / zip)
 
 1. Copy this package (`XD.sh` and the `xd/` folder) into `/data/roms/ports/`

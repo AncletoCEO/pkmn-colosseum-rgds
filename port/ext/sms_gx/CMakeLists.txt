@@ -131,7 +131,7 @@ if(TARGET SDL2::SDL2)
     # The cheat menu (F9), the warp menu (F8), the quit prompt (Escape), the save state messages, auto save's
     # indicator, extensions' text in the window, and the Colosseum port's GBA screens and Settings screen.
     target_sources(sms_gx PRIVATE src/gx_cheat_menu.cpp src/gx_warp_menu.cpp src/gx_quit_prompt.cpp
-                   src/gx_savestate_overlay.cpp src/gx_autosave_overlay.cpp src/gx_ext_overlay.cpp src/gx_gba_overlay.cpp
+                   src/gx_savestate_overlay.cpp src/gx_autosave_overlay.cpp src/gx_ext_overlay.cpp src/gx_gba_overlay.cpp src/gx_gba_bottom.cpp
                    src/gx_game_panel.cpp src/gx_touch_overlay.cpp)
 else()
     message(STATUS "sms_gx: SDL2 not found - no window support")

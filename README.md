@@ -91,6 +91,60 @@ USA path even if a European image is also present. Japan is out of scope for thi
   the ID check would still hit the USA address/REL layout. Supporting European ROMs needs
   a separate PAL build/decompilation effort.
 
+## Game Boy Advance link (user-supplied files)
+
+Both RG DS packages expose the base port's GBA link on **controller socket 2** using
+user-supplied files under `$GAMEDIR/gamedata/gba/`. No GBA ROM, save, BIOS, or other game
+data is included in the repository or in `colosseum.zip`/`xd.zip`:
+
+```text
+colosseum/gamedata/gba/ or xd/gamedata/gba/
+  gba2.sav        Gen 3 battery save (virtual GBA; no Game Pak, BIOS, or GBA picture)
+  gba2.gba        optional Game Pak dump (mGBA mode; requires a save)
+  gba_bios.bin    optional GBA BIOS dump (mGBA; otherwise mGBA's built-in BIOS)
+```
+
+- **Virtual save-only GBA:** if only `gba2.sav` exists, the launcher sets only
+  `COLO_GBA2_SAVE` (never `COLO_GBA1`). The game answers from the `.sav`; no mGBA core, BIOS,
+  or GBA screen is started, and controller 1 works the GBA side in trades.
+- **mGBA Game Pak:** if `gba2.gba` exists it takes precedence; the launcher sets
+  `COLO_GBA2`, `COLO_GBA2_SAVE` (same `gba2.sav` path), and `COLO_GBA_BIOS` only if
+  `gba_bios.bin` exists. Explicit `COLO_GBA2`/`COLO_GBA2_SAVE`/`COLO_GBA_BIOS` environment
+  overrides are preserved.
+- If neither file exists the launcher leaves the GBA link disabled and the normal launch
+  path unchanged.
+- **Controls (RG DS `retrogame_joypad`):** `Back` (`PAD_BACK`, mapped as `back:b8`) taps
+  between game and GBA focus, and holding it for about one second turns the GBA on or off;
+  A/B/Start/L/R/D-pad or stick work the GBA, and Z/X/Y is Select. Virtual mode needs no
+  focus or GBA screen.
+- **Save protection:** before the GBA first powers on in a session, the port copies the
+  save to `$XDG_DATA_HOME/colo-port/gba-backups/` (or `COLO_GBA_BACKUPS`), keeping at most
+  20 backups per save. Virtual writes replace the alternate Gen 3 slot atomically; mGBA
+  flushes its save on shutdown.
+- **Trade Center:** both games keep the port's trade-anytime default; set
+  `COLO_GBA_TRADE_ANYTIME=0` to restore the original story gating. The base port requires
+  the user's GBA save to have been saved at a Pokémon Center for a Colosseum trade; XD's
+  trade program also expects the Hall of Fame/game-clear flags (and FRLG Network Machine)
+  carried by the base `gba_virtual.c` logic.
+- **Lower screen (mGBA only):** opt in with `COLO_GBA_SCREEN=bottom`. On the RG DS the
+  port renders the scaled/letterboxed `240×160` mGBA picture on the lower `DSI-1` panel
+  (connector 74, CRTC 71, 640×480) while the game stays on `DSI-2`, using a CPU dumb buffer
+  on the existing DRM master; the upper panel keeps the game and a caption/status line. If
+  `DSI-1`, an independent CRTC, or the DRM fd is unavailable, or the option is off, the
+  existing upper-screen GBA overlay is used. Virtual save-only mode never starts the
+  lower presenter. Normal exit restores the lower CRTC/mode before releasing DRM.
+- There is no physical-GBA backend (real Game Boy Advance over a cable/adapter): the
+  game's GBA library is answered locally by the virtual GBA or mGBA. `COLO_GBA_VOLUME` sets
+  the mGBA audio volume; `COLO_DEBUG_GBA=1` logs commands/replies.
+
+RG DS validation in this change: launcher auto-detection and virtual mode (`TIGER's
+Emerald`), backup creation, Colosseum Trade Center virtual trade (`0x55`, Mewtwo → Umbreon,
+save written, hash changed), and mGBA startup plus lower-screen DSI-1 acquisition were
+confirmed on the device. XD save loading to `POKéMON HQ LAB` and the XD test trade screen
+opening were reached; completing the XD GBA trade, mGBA trade/screen flows on the lower
+panel, registration/Poké Coupon flows, and performance measurements remain pending/known
+limitations in `port/docs/BANANAOS-RGDS.md` and `aspec/changes/add-gba-link-rgds/tasks.md`.
+
 ## Language packs (not included; user-generated)
 
 The RG DS repository and packages **do not contain language packs** and must not include

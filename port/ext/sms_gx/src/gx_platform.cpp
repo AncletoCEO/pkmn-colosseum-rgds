@@ -1319,6 +1319,9 @@ const char* vulkanMissing() { return s_vulkanMissing.c_str(); }
 // GXPC_Shutdown: the GL thread ends and the context is current on the
 // calling thread again, so the caller may destroy it.
 void releaseGlThread() {
+#ifdef SMS_GX_HAVE_SDL2
+    gbaBottomShutdown();
+#endif
 #ifdef SMS_GX_HAVE_METAL
     if (s_metal) {  // nothing to unbind; the device ends with the renderer
         glt::stop();

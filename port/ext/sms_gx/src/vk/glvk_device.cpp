@@ -2585,4 +2585,12 @@ void present() {
     if (s_active) presentFrame();
 }
 
+int drmMasterFd() {
+#if defined(__linux__) && defined(SMS_GX_HAVE_DRM)
+    return s_sc.drm ? s_sc.drmFd : -1;
+#else
+    return -1;
+#endif
+}
+
 }  // namespace glvk

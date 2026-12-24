@@ -38,6 +38,8 @@ void setDefaultFramebufferSize(int w, int h);
 // Shows framebuffer 0 (SDL_GL_SwapWindow).
 void present();
 void setSwapInterval(int vsync);
+// The DRM master fd while the Linux DRM/KMS presentation is active, else -1.
+int drmMasterFd();
 // Saves the pipeline cache at the next present if pipelines were built since
 // it was last saved (it is saved at shutdown too). Any thread: for moments
 // when a few milliseconds go unseen (a pause menu, a stage loading).

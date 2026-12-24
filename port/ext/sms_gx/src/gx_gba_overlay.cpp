@@ -3,11 +3,13 @@
 // is using it, with a line above it saying how to switch. The pictures keep the GBA's shape and go
 // up in whole steps (nearest, as the panels are drawn), so its pixels stay sharp.
 #include "gx_gba_overlay.h"
+#include "gx_gba_bottom.h"
 #include "gx_internal.h"
 
 #include <sms_gx/gx_pc.h>
 
 #include <algorithm>
+#include <cstdlib>
 #include <cstring>
 #include <mutex>
 #include <string>
@@ -90,6 +92,36 @@ void gbaOverlayRender(int winW, int winH) {
     std::lock_guard<std::mutex> lock(s_lock);
     bool any = false;
     for (const Screen& s : s_screens) any = any || (s.state && (s.w || !s.caption.empty()));
+    static bool bottomTried = false;
+    const char* screenEnv = getenv("COLO_GBA_SCREEN");
+    const bool wantBottom = screenEnv && (!strcmp(screenEnv, "bottom") || !strcmp(screenEnv, "1"));
+    const char* gbaEnv = getenv("COLO_GBA2");
+    if (wantBottom && gbaEnv && *gbaEnv && any && !bottomTried) {
+        gbaBottomInit();
+        bottomTried = true;
+    }
+    if (bottomTried && gbaBottomActive()) {
+        int pick = -1;
+        for (int i = 0; i < kSockets; i++)
+            if (s_screens[i].state == GXPC_GBA_FOCUSED) { pick = i; break; }
+        if (pick < 0)
+            for (int i = 0; i < kSockets; i++)
+                if (s_screens[i].state && (s_screens[i].w > 2 || !s_screens[i].caption.empty())) { pick = i; break; }
+        if (pick < 0)
+            for (int i = 0; i < kSockets; i++)
+                if (s_screens[i].state) { pick = i; break; }
+        if (pick >= 0) {
+            Screen& s = s_screens[pick];
+            const bool has = s.w > 2 && s.h > 2;
+            const uint8_t* raw = has ? s.px.data() + (size_t(s.w) + 1) * 4 : nullptr;
+            gbaBottomPresent(raw, has ? s.w - 2 : 0, has ? s.h - 2 : 0, s.w * 4,
+                             s.caption.c_str(), s.state, s.fresh);
+            s.fresh = false;
+        } else {
+            gbaBottomPresent(nullptr, 0, 0, 0, "", 0, true);
+        }
+        return;
+    }
     if (!any) return;
     const PresentRect pic = lastPresentRect();
     // (the part of the picture that the window shows)

@@ -9,8 +9,11 @@ namespace gx {
 #ifdef SMS_GX_HAVE_SDL2
 // On the GL thread, between presenting the frame and the swap: over the picture, under the menus.
 void gbaOverlayRender(int winW, int winH);
+// Restores the lower DRM output (if any) before glvk closes its DRM master fd.
+void gbaBottomShutdown();
 #else
 inline void gbaOverlayRender(int, int) {}
+inline void gbaBottomShutdown() {}
 #endif
 
 }  // namespace gx

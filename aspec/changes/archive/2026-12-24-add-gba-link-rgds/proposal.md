@@ -198,7 +198,7 @@ launcher auto-detection -> COLO_GBA2 / COLO_GBA2_SAVE / COLO_GBA_BIOS
   not exist in the tree and is a separate project.
   **Refs:** `port/host/gba.c` ; `port/host/gba_virtual.c` ; `port/host/xd/gbalink.c` ;
   `port/ext/gba_link/colo_gba.h` ; `port/docs/PC-PORT.md`
-  **Estado:** propuesto
+  **Estado:** aprobado
 
 - **memory_key:** gba-link-rgds-data-layout
   **Elección:** Use per-package user-supplied files in `$GAMEDIR/gamedata/gba/`: `gba2.sav` for a
@@ -214,7 +214,7 @@ launcher auto-detection -> COLO_GBA2 / COLO_GBA2_SAVE / COLO_GBA_BIOS
   variables.
   **Refs:** `port/portmaster/Colosseum.sh` ; `port/portmaster/XD.sh` ;
   `port/portmaster/build_zip.sh` ; `port/host/gba.c` ; `port/docs/BANANAOS-RGDS.md`
-  **Estado:** propuesto
+  **Estado:** aprobado
 
 - **memory_key:** gba-link-rgds-trade-anytime
   **Elección:** Keep the base default that makes the Trade Center available before the story ends
@@ -225,7 +225,7 @@ launcher auto-detection -> COLO_GBA2 / COLO_GBA2_SAVE / COLO_GBA_BIOS
   port feature; keeping it makes the GBA trade flow usable and testable without completing the
   story, while the environment variable preserves the retail behavior for players who want it.
   **Refs:** `port/host/gbatrade.c` ; `port/host/xd/gbatrade.c` ; `port/docs/PC-PORT.md`
-  **Estado:** propuesto
+  **Estado:** aprobado
 
 - **memory_key:** gba-link-rgds-bottom-screen
   **Elección:** After a DRM probe, use the lower `DSI-1` panel for the mGBA picture while the game
@@ -243,7 +243,7 @@ launcher auto-detection -> COLO_GBA2 / COLO_GBA2_SAVE / COLO_GBA_BIOS
   **Refs:** `port/ext/sms_gx/src/vk/glvk_device.cpp` ;
   `port/ext/sms_gx/src/gx_gba_overlay.cpp` ; `port/host/gba.c` ;
   `port/host/pad.cpp` ; `port/docs/BANANAOS-RGDS.md`
-  **Estado:** propuesto
+  **Estado:** aprobado
 
 - **memory_key:** gba-link-rgds-input
   **Elección:** Preserve the base GBA controls (`GBA = G` / `PAD_BACK`, hold about one second to
@@ -257,7 +257,7 @@ launcher auto-detection -> COLO_GBA2 / COLO_GBA2_SAVE / COLO_GBA_BIOS
   controller 1 in trades. Reusing the existing binding mechanism is the smallest change.
   **Refs:** `port/host/pad.cpp` ; `port/host/gba_virtual.c` ;
   `port/portmaster/Colosseum.sh` ; `port/portmaster/XD.sh`
-  **Estado:** propuesto
+  **Estado:** aprobado
 
 - **memory_key:** gba-link-rgds-validation-release
   **Elección:** Validate virtual mode first and then mGBA/lower screen on the RG DS with
@@ -271,5 +271,5 @@ launcher auto-detection -> COLO_GBA2 / COLO_GBA2_SAVE / COLO_GBA_BIOS
   audio, save writes, and panfrost cleanup) can only be verified on the hardware; the repository
   already follows immutable tags and player-supplied data for each release.
   **Refs:** `port/tools/gba_link_test/run.sh` ; `port/portmaster/build_zip.sh` ;
-  `port/docs/BANANAOS-RGDS.md` ; `aspec/changes/add-gba-link-rgds/tasks.md`
-  **Estado:** propuesto
+  `port/docs/BANANAOS-RGDS.md`
+  **Estado:** aprobado

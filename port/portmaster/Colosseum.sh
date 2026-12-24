@@ -75,6 +75,29 @@ if [ ! -f "$ISO" ]; then
     echo "COLO: missing ISO $ISO"; echo "COLO: copy your own GC6E01 ISO to $GAMEDIR/gamedata/GC6E01.iso"; exit 1
 fi
 
+# --- optional Game Boy Advance on controller socket 2 -------------------------
+GBA_DIR="$GAMEDIR/gamedata/gba"
+GBA_SAV="$GBA_DIR/gba2.sav"
+GBA_ROM="$GBA_DIR/gba2.gba"
+GBA_BIOS="$GBA_DIR/gba_bios.bin"
+if [ -z "${COLO_GBA2:-}" ] && [ -z "${COLO_GBA2_SAVE:-}" ]; then
+    if [ -f "$GBA_ROM" ]; then
+        export COLO_GBA2="$GBA_ROM"
+        export COLO_GBA2_SAVE="$GBA_SAV"
+        if [ -z "${COLO_GBA_BIOS:-}" ] && [ -f "$GBA_BIOS" ]; then
+            export COLO_GBA_BIOS="$GBA_BIOS"
+        fi
+        echo "COLO: GBA socket 2: mGBA ROM $GBA_ROM, save $GBA_SAV, BIOS ${COLO_GBA_BIOS:-builtin}"
+    elif [ -f "$GBA_SAV" ]; then
+        export COLO_GBA2_SAVE="$GBA_SAV"
+        echo "COLO: GBA socket 2: virtual save-only $GBA_SAV (no BIOS)"
+    else
+        echo "COLO: GBA link disabled (no gamedata/gba files)"
+    fi
+else
+    echo "COLO: GBA socket 2: explicit COLO_GBA2/SAVE override (auto-detect skipped)"
+fi
+
 # --- EasyPSP Mali Vulkan driver (panfrost -> mali_kbase, restored on exit) ---
 EB_ROOT=/data/banana/easypsp
 EB_VER="$(cat "$EB_ROOT/current" 2>/dev/null || true)"

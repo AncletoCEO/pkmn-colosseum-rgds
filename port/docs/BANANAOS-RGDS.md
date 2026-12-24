@@ -216,11 +216,64 @@ bypass the ISO. `COLO_LANGUAGE` language packs made from the European discs are 
 separate localization feature for the **USA** disc, not European-ROM support. Japan is
 out of scope for this validation.
 
+## Game Boy Advance link (RG DS)
+
+The base port's GBA link is exposed in both RG DS launchers and binaries on controller
+socket 2. The user supplies files under `$GAMEDIR/gamedata/gba/` (never recommended in the
+repo or packages):
+
+- `gba2.sav` alone → virtual save-only GBA via `host/gba_virtual.c` (`COLO_GBA2_SAVE`
+  only; no mGBA core, BIOS, or GBA screen; controller 1 drives the GBA side in trades).
+- `gba2.gba` (takes precedence) → mGBA Game Pak (`COLO_GBA2` + `COLO_GBA2_SAVE`; optional
+  `gba_bios.bin` → `COLO_GBA_BIOS`, otherwise built-in mGBA BIOS).
+- Explicit `COLO_GBA2*`/`COLO_GBA_BIOS` overrides are preserved; `COLO_GBA1` is never set;
+  no files leaves launch unchanged. Overrides and auto-detected paths are logged without
+  reading save contents.
+
+**Controls:** the RG DS `retrogame_joypad` SDL mapping from PortMaster includes
+`back:b8` (`PAD_BACK`), so no `bindings.txt` override is needed. `Back` taps game/GBA focus
+and holding ~1 second toggles GBA power; A/B/Start/L/R/D-pad/stick plus Z/X/Y Select work
+the GBA; `COLO_GBA_VOLUME` sets mGBA volume. Save protection remains the base behavior:
+backup before first power-on to `$XDG_DATA_HOME/colo-port/gba-backups/` (or
+`COLO_GBA_BACKUPS`, max 20 per save), atomic virtual save write and mGBA flush.
+`COLO_GBA_TRADE_ANYTIME=0` restores original story-gated Trade Center availability;
+default is trade-anytime in both games. There is no physical GBA backend.
+
+**Lower panel (`COLO_GBA_SCREEN=bottom`, mGBA only):** the DRM probe confirmed two
+independent CRTCs: `DSI-2` connector 76/encoder 75/CRTC 72 (upper, used by the Vulkan
+game swapchain) and `DSI-1` connector 74/encoder 73/CRTC 71 (lower), both connected at
+640×480@60. `gx_gba_bottom.cpp` adds an opt-in CPU dumb-buffer presenter on the existing
+DRM master (`glvk::drmMasterFd()`), using `DRM_FORMAT_XRGB8888` and `drmModeSetCrtc` on
+CRTC 71 while the game remains on `DSI-2`. It scales/letterboxes the `240×160` mGBA frame
+(2×, 480×320 centered), draws a caption/status band, updates while the GBA is on, and
+restores the previous DSI-1 CRTC/mode at shutdown. If `DSI-1`, an independent CRTC, or the
+DRM fd is unavailable, or the option is off, the existing upper-screen overlay is used.
+Virtual save-only mode never initializes the lower presenter.
+
+**Validation performed in this change (RG DS):**
+
+- Launcher auto-detection for virtual and mGBA modes, backup creation, and virtual mode
+  startup (`[gba] 2: virtual, from the save: TIGER's Emerald`) with no mGBA/BIOS/screen.
+- Complete Colosseum virtual Trade Center trade using floor `0x394` (`gbaTradeRun`):
+  `0x99` trainer/party upload, `0x55` trade upload, `traded: party slot 0 gets species 197
+  (No. 197)`, `the save is written`, backup intact and `.sav` hash changed. The test save
+  was a temporary copy with Emerald `POKECENTER_SAVEWARP` set to satisfy the game's
+  "saved at a Pokémon Center" check; original saves were untouched.
+- mGBA launch on RG DS (`[gba] 2: Game Pak ... POKEMON EMERRE`), save backup, and lower
+  screen acquisition (`GBA bottom: DSI-1 connector 74 crtc 71 640x480`) with no errors and
+  clean exit.
+- XD real save copy loaded via Continue to `POKéMON HQ LAB` (floor 0x8d/141); XD test trade
+  opened window `0x52`. Completed virtual/mGBA trade for XD, Battle Mode link,
+  registration/Poké Coupon flows, lower-panel mGBA trade/audio/controls, and performance
+  measurements remain pending/known limitations of this change's validation scope. GCI
+  saves in `ROM/` were not loadable by the USA build (XD GCI is PAL `GXXP01`).
+
 ## Known limitations
 
 - Requires BananaOS's EasyPSP Mali runtime; no GLES 3.1 fallback is implemented. If the
   runtime is missing, the launcher logs the requirement and exits instead of presenting a
   black screen.
-- The second display stays off; output is 640×480 on the upper panel.
+- The game output stays 640×480 on the upper panel; the lower panel is used only for the
+  opt-in mGBA picture with `COLO_GBA_SCREEN=bottom` (see Game Boy Advance link).
 - The package is self-distributed (PortMaster format); it is not submitted to the official
   PortMaster repositories (Nintendo decomp/recomp policy). No game data is included.
